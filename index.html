@@ -114,6 +114,8 @@ button{cursor:pointer}
 
 .item{padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}
+.admin-click-row{padding:12px 10px;margin:4px 0;border-radius:12px;border:1px solid var(--line);background:#f8fafc;transition:background .15s,border-color .15s}
+.admin-click-row:hover,.admin-click-row:active{background:#eef2ff;border-color:#c7d2fe}
 .progress{height:9px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin:8px 0}
 .progress span{height:100%;display:block;background:linear-gradient(90deg,var(--primary),var(--purple));border-radius:10px}
 
@@ -144,9 +146,16 @@ button{cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:110;display:none;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(3px)}
 .modal.show{display:flex}
 .modalbox{background:#fff;border-radius:24px 24px 18px 18px;width:100%;max-width:680px;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 25px 60px rgba(0,0,0,.3)}
+.modal.fullscreen{padding:0;align-items:stretch}
+.modal.fullscreen .modalbox{width:100%;max-width:100%;height:100vh;max-height:100vh;border-radius:0;padding:18px;display:flex;flex-direction:column}
+.modal.fullscreen #modalBody{flex:1;overflow-y:auto;padding-bottom:24px}
 .modalhead{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .modalhead strong{font-size:17px;color:var(--navy)}
-.close{border:0;background:#f1f5f9;border-radius:50%;width:36px;height:36px;font-size:20px;color:var(--navy)}
+.close{border:0;background:#f1f5f9;border-radius:50%;width:36px;height:36px;font-size:20px;color:var(--navy);flex-shrink:0}
+
+.detail-box{background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;font-size:13.5px;line-height:1.7}
+.detail-box div{padding:4px 0;border-bottom:1px dashed #e2e8f0}
+.detail-box div:last-child{border-bottom:0}
 
 .photo{width:80px;height:80px;border-radius:18px;background:#e0f2fe;display:grid;place-items:center;overflow:hidden;font-size:30px;flex-shrink:0}
 .question{font-weight:800;font-size:15.5px;line-height:1.45;color:var(--navy)}
@@ -323,7 +332,6 @@ button{cursor:pointer}
 <!-- TELA DE LOGIN / CADASTRO + CADEADO IMPERCEPTÍVEL (1%) NO CANTINHO SUPERIOR DIREITO DA ÁREA BRANCA -->
 <div class="auth-gate" id="authGate">
  <div class="auth-card">
-  <!-- Cadeado com opacidade 1% (0.01) dentro da área branca no canto superior direito -->
   <button id="adminLock" onclick="toggleAdminAuthMode()" aria-label="Acesso administrativo" title="ADM">🔒</button>
 
   <div class="auth-brand">
@@ -635,7 +643,7 @@ button{cursor:pointer}
 <!-- PAINEL ADMINISTRATIVO -->
 <section class="screen" id="admin">
  <div class="section-title">Painel Administrativo APPNEX</div>
- <div class="notice">Gerencie os links PIX dos planos, bloqueie/desbloqueie contas e libere planos após receber o comprovante.</div>
+ <div class="notice">Toque em qualquer item da lista de <b>Comprovantes</b> ou <b>Contas Cadastradas</b> para abrir a tela completa com todos os dados, comprovante e liberação do plano.</div>
 
  <div class="grid">
   <div class="card stat"><span>👥</span><strong id="adminUsersCount">—</strong><small>Contas cadastradas</small></div>
@@ -653,13 +661,13 @@ button{cursor:pointer}
   <button class="btn purple" style="width:100%" onclick="saveAdminPlanLinks()">💾 Salvar links e PIX dos planos</button>
  </div>
 
- <!-- Solicitações / Comprovantes -->
+ <!-- Lista de Comprovantes e Solicitações -->
  <div class="card">
   <div class="row between"><strong>🧾 Comprovantes e Solicitações</strong><button class="btn light small" onclick="loadAdminRequests()">Atualizar</button></div>
   <div id="adminRequestsList" class="muted" style="margin-top:10px">Nenhuma solicitação carregada.</div>
  </div>
 
- <!-- Contas Cadastradas + Bloquear/Desbloquear + Confirmar/Liberar Plano -->
+ <!-- Lista de Contas Cadastradas -->
  <div class="card">
   <div class="row between"><strong>👤 Contas Cadastradas</strong><button class="btn light small" onclick="loadAdminUsers()">Atualizar lista</button></div>
   <div id="adminUsersList" class="muted" style="margin-top:10px">Carregando contas...</div>
@@ -783,6 +791,7 @@ const firebaseConfig = {
 let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active',blocked:false}, cloudReady=false, isAdmin=false, adminModeLogin=(sessionStorage.getItem('appnex_admin_session')==='1'), authMode='login', saveTimer=null;
 let pendingRegistration=null, receiptPhotoData='';
 let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
+let adminReceiptsCache=[], adminUsersCache=[];
 let planConfig={
  monthlyUrl:'https://mpago.la/2G4irgV',
  annualUrl:'https://mpago.la/2EKH89y',
@@ -1361,7 +1370,7 @@ async function sendReceiptToAdminAndWhats(){
 
 function chooseFreePlan(){alert('Você já está utilizando o plano Grátis.');}
 
-/* Painel Administrativo: Links PIX, Bloquear/Desbloquear e Liberar Plano */
+/* Painel Administrativo: Lista Compacta + Pop-up de Tela Inteira ao Clicar */
 async function saveAdminPlanLinks(){
  if(!isAdmin||!cloud) return;
  planConfig={
@@ -1379,25 +1388,28 @@ async function saveAdminPlanLinks(){
  }
 }
 
+function formatFsDate(ts){
+ if(!ts) return '—';
+ const d=ts.toDate ? ts.toDate() : new Date(ts);
+ if(isNaN(d.getTime())) return '—';
+ return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+
 async function loadAdminRequests(){
  if(!isAdmin||!cloud) return;
  try{
-  const snap=await cloud.collection('paymentReceipts').orderBy('createdAt','desc').limit(30).get().catch(()=>cloud.collection('paymentReceipts').limit(30).get());
-  const items=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $('adminRequestsList').innerHTML=items.length?items.map(r=>`
-   <div class="item">
-    <div class="row between">
-     <div>
-      <b>${escapeHtml(r.clientName||'Cliente')}</b> • <span class="pill blue">${escapeHtml(r.plan||'PRO')}</span>
-      <div class="muted">E-mail: ${escapeHtml(r.email||'')} • ID PIX: ${escapeHtml(r.pixPaymentId||r.pixRef||'—')}</div>
-     </div>
-     <span class="pill ${r.status==='liberado'?'':'amber'}">${escapeHtml(r.status||'pendente')}</span>
+  const snap=await cloud.collection('paymentReceipts').orderBy('createdAt','desc').limit(50).get().catch(()=>cloud.collection('paymentReceipts').limit(50).get());
+  adminReceiptsCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('adminRequestsList').innerHTML=adminReceiptsCache.length?adminReceiptsCache.map((r,idx)=>`
+   <div class="admin-click-row row between" onclick="openAdminReceiptFullscreen(${idx})">
+    <div style="min-width:0;flex:1">
+     <b>${escapeHtml(r.clientName||'Cliente')}</b>
+     <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(r.plan||'PRO')} • ID PIX: ${escapeHtml(r.pixPaymentId||'—')}</div>
     </div>
-    ${r.receiptPhoto?`<div style="margin-top:8px"><img src="${r.receiptPhoto}" alt="Comprovante" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff"></div>`:''}
-    ${r.uid?`<div class="actions" style="margin-top:8px">
-     <button class="btn emerald small" onclick="adminSetPlan('${r.uid}','pro','${r.id}')">Liberar PRO Mensal</button>
-     <button class="btn purple small" onclick="adminSetPlan('${r.uid}','pro_annual','${r.id}')">Liberar PRO Anual</button>
-    </div>`:''}
+    <div style="text-align:right;flex-shrink:0">
+     <span class="pill ${r.status==='liberado'?'':'amber'}">${escapeHtml(r.status||'pendente')}</span>
+     <div class="muted" style="font-size:11px;margin-top:3px">Toque para abrir ›</div>
+    </div>
    </div>`).join(''):'<div class="empty">Nenhum comprovante registrado no momento.</div>';
  }catch(e){
   $('adminRequestsList').textContent='Erro ao carregar comprovantes: '+firebaseError(e);
@@ -1408,32 +1420,85 @@ async function loadAdminUsers(){
  if(!isAdmin)return;
  try{
   const snap=await cloud.collection('users').limit(100).get();
-  let users=snap.docs.map(d=>({id:d.id,...d.data()}));
-  $('adminUsersCount').textContent=users.length;
-  $('adminProCount').textContent=users.filter(u=>!u.blocked && ['pro','pro_annual','school'].includes(u.plan)).length;
-  $('adminUsersList').innerHTML=users.length?users.map(u=>{
+  adminUsersCache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('adminUsersCount').textContent=adminUsersCache.length;
+  $('adminProCount').textContent=adminUsersCache.filter(u=>!u.blocked && ['pro','pro_annual','school'].includes(u.plan)).length;
+  $('adminUsersList').innerHTML=adminUsersCache.length?adminUsersCache.map((u,idx)=>{
    const isBlocked=u.blocked===true;
    return `
-   <div class="item">
-    <div class="row between">
-     <div>
-      <b>${escapeHtml(u.displayName||u.email||u.id)}</b>
-      <div class="muted">${escapeHtml(u.email||'')}</div>
-     </div>
-     <div>
-      <span class="pill ${u.plan&&u.plan!=='free'?'':'blue'}">${escapeHtml((u.plan||'free').toUpperCase())}</span>
-      ${isBlocked?'<span class="pill red">BLOQUEADO</span>':''}
-     </div>
+   <div class="admin-click-row row between" onclick="openAdminUserFullscreen(${idx})">
+    <div style="min-width:0;flex:1">
+     <b>${escapeHtml(u.displayName||u.email||u.id)}</b>
+     <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escapeHtml(u.email||'Sem e-mail')}</div>
     </div>
-    <div class="actions" style="margin-top:8px">
-     <button class="btn emerald small" onclick="adminSetPlan('${u.id}','pro')">✅ Liberar PRO</button>
-     <button class="btn purple small" onclick="adminSetPlan('${u.id}','pro_annual')">⭐ Anual</button>
-     <button class="btn light small" onclick="adminSetPlan('${u.id}','free')">Grátis</button>
-     <button class="btn ${isBlocked?'green':'red'} small" onclick="adminToggleBlock('${u.id}',${!isBlocked})">${isBlocked?'🔓 Desbloquear':'🔒 Bloquear'}</button>
+    <div style="text-align:right;flex-shrink:0">
+     <span class="pill ${u.plan&&u.plan!=='free'?'':'blue'}">${escapeHtml((u.plan||'free').toUpperCase())}</span>
+     ${isBlocked?'<span class="pill red">BLOQUEADO</span>':''}
+     <div class="muted" style="font-size:11px;margin-top:3px">Toque para abrir ›</div>
     </div>
    </div>`;
   }).join(''):'Nenhuma conta cadastrada.';
  }catch(e){$('adminUsersList').textContent='Erro ao carregar: '+firebaseError(e);}
+}
+
+function openAdminReceiptFullscreen(idx){
+ const r=adminReceiptsCache[idx];
+ if(!r) return;
+ modal('🧾 Detalhes do Comprovante PIX',`
+  <div class="detail-box">
+   <div><b>Nome:</b> ${escapeHtml(r.clientName||'Não informado')}</div>
+   <div><b>E-mail:</b> ${escapeHtml(r.email||'Não informado')}</div>
+   <div><b>Plano escolhido:</b> ${escapeHtml(r.plan||'Não informado')}</div>
+   <div><b>ID de pagamento PIX:</b> ${escapeHtml(r.pixPaymentId||'Não informado')}</div>
+   <div><b>Status atual:</b> ${escapeHtml(r.status||'aguardando_liberacao')}</div>
+   <div><b>Data do envio:</b> ${escapeHtml(formatFsDate(r.createdAt))}</div>
+  </div>
+  <div class="showcase-cat" style="margin-top:0;margin-bottom:14px">
+   <div class="showcase-cat-title">🖼️ Imagem do Comprovante</div>
+   ${r.receiptPhoto
+    ? `<img src="${r.receiptPhoto}" alt="Comprovante PIX" style="width:100%;max-height:48vh;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff">`
+    : '<div class="empty">Nenhuma imagem anexada neste comprovante.</div>'}
+  </div>
+  ${r.uid ? `
+  <div class="actions">
+   <button class="btn emerald" onclick="adminSetPlan('${r.uid}','pro','${r.id}')">✅ Aceitar e Liberar PRO Mensal</button>
+   <button class="btn purple" onclick="adminSetPlan('${r.uid}','pro_annual','${r.id}')">⭐ Aceitar e Liberar PRO Anual</button>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button class="btn amber" onclick="adminSetPlan('${r.uid}','school','${r.id}')">🏫 Liberar AutoEscola</button>
+   <button class="btn outline" onclick="closeModal()">Fechar</button>
+  </div>` : `<button class="btn outline" style="width:100%" onclick="closeModal()">Fechar</button>`}
+ `, true);
+}
+
+function openAdminUserFullscreen(idx){
+ const u=adminUsersCache[idx];
+ if(!u) return;
+ const isBlocked=u.blocked===true;
+ modal('👤 Detalhes da Conta Cadastrada',`
+  <div class="detail-box">
+   <div><b>Nome:</b> ${escapeHtml(u.displayName||'Não informado')}</div>
+   <div><b>E-mail:</b> ${escapeHtml(u.email||'Não informado')}</div>
+   <div><b>Telefone / Cidade:</b> ${escapeHtml([u.phone,u.city].filter(Boolean).join(' • ')||'Não informado')}</div>
+   <div><b>Tipo de conta:</b> ${escapeHtml(u.accountType||u.role||'instructor')}</div>
+   <div><b>Plano atual:</b> ${escapeHtml((u.plan||'free').toUpperCase())} (${escapeHtml(u.planStatus||'active')})</div>
+   <div><b>Situação da conta:</b> ${isBlocked?'Bloqueada':'Ativa'}</div>
+   <div><b>Termos aceitos:</b> ${u.termsAccepted?'Sim':'Não'}</div>
+   <div><b>Cadastrado em:</b> ${escapeHtml(formatFsDate(u.createdAt))}</div>
+  </div>
+  <div class="actions">
+   <button class="btn emerald" onclick="adminSetPlan('${u.id}','pro')">✅ Liberar PRO Mensal</button>
+   <button class="btn purple" onclick="adminSetPlan('${u.id}','pro_annual')">⭐ Liberar PRO Anual</button>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button class="btn amber" onclick="adminSetPlan('${u.id}','school')">🏫 AutoEscola</button>
+   <button class="btn light" onclick="adminSetPlan('${u.id}','free')">Grátis</button>
+  </div>
+  <div class="actions" style="margin-top:8px">
+   <button class="btn ${isBlocked?'green':'red'}" onclick="adminToggleBlock('${u.id}',${!isBlocked})">${isBlocked?'🔓 Desbloquear conta':'🔒 Bloquear conta'}</button>
+   <button class="btn outline" onclick="closeModal()">Fechar</button>
+  </div>
+ `, true);
 }
 
 async function adminSetPlan(uid,plan,receiptId=''){
@@ -1444,6 +1509,7 @@ async function adminSetPlan(uid,plan,receiptId=''){
    await cloud.collection('paymentReceipts').doc(receiptId).set({status:'liberado',liberadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    loadAdminRequests();
   }
+  closeModal();
   alert('Plano atualizado para '+plan.toUpperCase()+'!');
   loadAdminUsers();
  }catch(e){alert('Erro ao atualizar plano: '+firebaseError(e));}
@@ -1453,6 +1519,7 @@ async function adminToggleBlock(uid, blockState){
  if(!isAdmin)return;
  try{
   await cloud.collection('users').doc(uid).set({blocked:blockState,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  closeModal();
   alert(blockState?'Usuário bloqueado com sucesso!':'Usuário desbloqueado com sucesso!');
   loadAdminUsers();
  }catch(e){alert('Erro ao alterar bloqueio: '+firebaseError(e));}
@@ -1489,8 +1556,18 @@ function go(id){
  renderAll();
  window.scrollTo(0,0);
 }
-function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
-function closeModal(){$('modal').classList.remove('show')}
+function modal(title,body,fullscreen=false){
+ const m=$('modal');
+ m.classList.toggle('fullscreen',Boolean(fullscreen));
+ $('modalTitle').textContent=title;
+ $('modalBody').innerHTML=body;
+ m.classList.add('show');
+}
+function closeModal(){
+ const m=$('modal');
+ m.classList.remove('show');
+ m.classList.remove('fullscreen');
+}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
 /* Perfil e Vitrine */
