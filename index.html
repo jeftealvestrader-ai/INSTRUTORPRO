@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b4e">
+<title>Meu Instrutor Pro</title>
+<style>
+:root{--navy:#102b4e;--navy2:#173d68;--green:#16a36a;--green2:#0d8556;--bg:#f2f6fa;--card:#fff;--text:#172638;--muted:#6c7b8d;--line:#e2e9f0;--red:#d94c4c;--amber:#d68a16;--shadow:0 8px 24px #18365312}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:88px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100vh}.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:22px 18px 25px;border-radius:0 0 25px 25px}.topline{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:1.5px;opacity:.8;font-weight:800}.top h1{font-size:23px;margin:8px 0 3px}.top p{margin:0;color:#d8e5f2;font-size:13px}.content{padding:16px}.screen{display:none}.screen.active{display:block}.section-title{font-size:18px;font-weight:850;margin:8px 0 13px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);margin-bottom:12px}.stat{min-height:100px}.stat .ico{font-size:21px}.stat strong{display:block;font-size:23px;margin:5px 0 0;color:var(--navy)}.stat small{color:var(--muted);font-size:12px}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.avatar{width:54px;height:54px;border-radius:50%;background:#e6f3ed;display:grid;place-items:center;overflow:hidden;font-size:25px;flex-shrink:0}.avatar img,.photo img{width:100%;height:100%;object-fit:cover}.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:800;background:var(--navy);color:white;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}.btn.green{background:var(--green)}.btn.light{background:#eaf1f7;color:var(--navy)}.btn.red{background:#fff0f0;color:var(--red)}.btn.outline{background:white;color:var(--navy);border:1px solid var(--line)}.btn.small{padding:8px 11px;min-height:36px;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:800;color:#536477;margin:0 0 6px}.field input,.field select,.field textarea{width:100%;border:1px solid #d8e2eb;background:#fbfdff;border-radius:11px;padding:12px;color:var(--text);outline:none}.field textarea{min-height:76px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #16a36a18}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.full{grid-column:1/-1}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:800;background:#eaf5ef;color:var(--green2)}.pill.blue{background:#eaf1f8;color:var(--navy2)}.pill.red{background:#fff0f0;color:var(--red)}.pill.amber{background:#fff5e4;color:#a66a08}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.progress{height:9px;background:#e8edf2;border-radius:10px;overflow:hidden;margin:8px 0}.progress span{height:100%;display:block;background:linear-gradient(90deg,var(--green),#70c99d);border-radius:10px}.bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom));max-width:760px;margin:auto}.nav{border:0;background:transparent;color:#8391a0;font-size:10px;font-weight:750;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav b{font-size:19px}.nav.active{color:var(--green2)}.nav.active b{transform:translateY(-2px)}.calendar-head{display:flex;gap:7px;align-items:center;justify-content:space-between}.daystrip{display:flex;gap:6px;overflow:auto;padding:8px 0}.day{min-width:46px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 5px;text-align:center;font-size:11px}.day.active{background:var(--navy);color:#fff}.slot{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}.slot time{font-weight:850;color:var(--navy);min-width:52px}.slot.free{background:#f2fbf6}.slot.busy{background:#fff8f7}.slot .slotinfo{flex:1;font-size:13px}.slot .slotinfo small{display:block;color:var(--muted)}.notice{background:#edf7f2;border:1px solid #d3ecdf;border-radius:13px;padding:12px;font-size:12px;color:#246347;margin:10px 0}.empty{text-align:center;padding:22px;color:var(--muted);font-size:13px}.stars{color:#e3a21b;letter-spacing:2px}.hide{display:none!important}.modal{position:fixed;inset:0;background:#081a2dcc;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:12px}.modal.show{display:flex}.modalbox{background:white;border-radius:22px 22px 16px 16px;width:100%;max-width:700px;max-height:90vh;overflow:auto;padding:18px}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#edf1f5;border-radius:50%;width:35px;height:35px;font-size:19px}.photo{width:80px;height:80px;border-radius:18px;background:#edf3f7;display:grid;place-items:center;overflow:hidden;font-size:28px}.question{font-weight:800;font-size:16px;line-height:1.4}.option{display:block;width:100%;text-align:left;padding:12px;border:1px solid var(--line);background:white;border-radius:11px;margin:8px 0}.option.selected{border-color:var(--green);background:#effaf4}.footer{text-align:center;color:#8a97a5;font-size:11px;padding:25px 0 10px}.tagline{font-size:11px;color:#c5d5e4}.checkline{display:flex;align-items:center;gap:9px;margin:9px 0;font-size:13px}.checkline input{width:18px;height:18px;accent-color:var(--green)}@media(min-width:600px){.content{padding:22px}.top{padding:28px}.modal{align-items:center}.modalbox{border-radius:20px}}
+
+.auth-gate{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#102b4e,#173d68);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.auth-card{width:100%;max-width:440px;background:#fff;border-radius:24px;padding:23px;box-shadow:0 20px 60px #06172b55}
+.auth-brand{text-align:center;margin-bottom:20px}.auth-logo{width:62px;height:62px;border-radius:19px;background:#e8f5ef;display:grid;place-items:center;font-size:31px;margin:0 auto 10px}
+.auth-card h2{margin:0 0 5px;text-align:center;color:var(--navy);font-size:23px}.auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
+.auth-card .field{margin:12px 0}.auth-card .btn{width:100%;margin-top:7px}.auth-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+.linkbtn{border:0;background:transparent;color:var(--navy2);font-weight:800;padding:8px 0;font-size:12px}
+.auth-note{font-size:11px;color:var(--muted);text-align:center;margin-top:15px;line-height:1.5}
+.plan-grid{display:grid;grid-template-columns:1fr;gap:12px}.plan-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.plan-card.featured{border:2px solid var(--green)}.plan-price{font-size:26px;font-weight:900;color:var(--navy);margin:7px 0}.plan-card ul{padding-left:19px;color:#536477;font-size:13px;line-height:1.8}
+.qr-placeholder{width:180px;height:180px;margin:12px auto;border:2px dashed #bdcbd8;border-radius:15px;display:grid;place-items:center;text-align:center;padding:15px;color:var(--muted);font-size:12px;background:#f8fafc}
+@media(min-width:600px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+
+<div class="auth-gate" id="authGate">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="auth-logo">🚘</div><div class="brand" style="color:var(--green2)">APPNEX • GESTÃO PROFISSIONAL</div></div>
+  <h2 id="authTitle">Bem-vindo ao Meu Instrutor Pro</h2>
+  <p class="sub" id="authSubtitle">Entre na sua conta para acessar sua agenda e seus alunos.</p>
+  <div id="authFields">
+   <div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>
+   <div class="field"><label>Senha</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"></div>
+   <div class="field hide" id="authNameWrap"><label>Nome completo</label><input id="authName" autocomplete="name" placeholder="Seu nome"></div>
+   <button class="btn green" id="authMainBtn" onclick="handleAuth()">Entrar</button>
+  </div>
+  <div class="auth-links">
+   <button class="linkbtn" onclick="setAuthMode('register')">Criar conta</button>
+   <button class="linkbtn" onclick="resetPassword()">Esqueci a senha</button>
+   <button class="linkbtn" onclick="setAuthMode('admin')">Acesso administrativo</button>
+  </div>
+  <div class="auth-note" id="authMessage">Seus dados serão sincronizados com o Firebase quando a conexão estiver ativa.</div>
+ </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+<header class="top">
+ <div class="topline"><div class="brand">APPNEX • GESTÃO PROFISSIONAL</div><div class="row"><button class="btn light small" onclick="signOutApp()">Sair</button><span>🚘</span></div></div>
+ <h1>Meu Instrutor Pro</h1><p>Seu trabalho organizado. Seu aluno evoluindo.</p>
+</header>
+<main class="content">
+<section class="screen active" id="home">
+ <div class="card row">
+  <div class="avatar" id="homeAvatar">👨‍🏫</div><div style="flex:1"><strong id="homeName">Seu nome aqui</strong><div class="muted" id="homeCategory">Instrutor • Categoria AB</div><div class="tagline" style="color:var(--muted)" id="homeCity">Sua cidade</div></div>
+  <button class="btn light small" onclick="go('perfil')">Editar</button>
+ </div>
+ <div class="grid">
+  <div class="card stat"><span class="ico">🗓️</span><strong id="statToday">0</strong><small>Aulas hoje</small></div>
+  <div class="card stat"><span class="ico">📅</span><strong id="statWeek">0</strong><small>Aulas na semana</small></div>
+  <div class="card stat"><span class="ico">💰</span><strong id="statMoney">R$ 0,00</strong><small>Faturamento do mês</small></div>
+  <div class="card stat"><span class="ico">🎓</span><strong id="statStudents">0</strong><small>Alunos ativos</small></div>
+ </div>
+ <div class="section-title">Próxima aula</div><div class="card" id="nextLesson"><div class="empty">Nenhuma aula agendada. Que tal cadastrar a primeira?</div></div>
+ <div class="actions"><button class="btn green" onclick="openLesson()">＋ Nova Aula</button><button class="btn" onclick="openStudent()">＋ Novo Aluno</button></div>
+  <div class="card" style="margin-top:13px"><div class="row between"><div><strong>Meu plano</strong><div class="muted" id="homePlanLabel">Grátis</div></div><button class="btn light small" onclick="go('planos')">Ver planos</button></div><div class="muted" id="homePlanHint">Confira os recursos disponíveis no seu plano.</div></div>
+  <div class="card hide" id="adminShortcut"><div class="row between"><div><strong>Administração APPNEX</strong><div class="muted">Gerenciar contas e planos</div></div><button class="btn small" onclick="go('admin')">Abrir painel</button></div></div>
+</section>
+
+<section class="screen" id="agenda">
+ <div class="row between"><div><div class="section-title">Agenda inteligente</div><div class="muted">Organize seus horários e evite conflitos.</div></div><button class="btn green small" onclick="openLesson()">＋ Aula</button></div>
+ <div class="card">
+  <div class="calendar-head"><button class="btn light small" onclick="shiftWeek(-7)">‹</button><strong id="weekLabel"></strong><button class="btn light small" onclick="shiftWeek(7)">›</button></div>
+  <div class="daystrip" id="dayStrip"></div>
+  <div class="row between"><strong id="selectedDateLabel">Horários do dia</strong><button class="btn light small" onclick="openLesson()">＋ Novo horário</button></div>
+  <div id="slots"></div>
+ </div>
+ <div class="notice">⏱️ Cancelamentos: até 24 horas antes da aula. Com menos de 24h, registre como falta. A regra é informativa e deve ser combinada previamente com o aluno.</div>
+ <div class="card"><strong>Confirmar presença</strong><p class="muted">Informe o PIN de 4 dígitos do aluno para confirmar a presença na aula selecionada.</p><div class="field"><label>PIN do aluno</label><input id="presencePin" inputmode="numeric" maxlength="4" placeholder="••••"></div><button class="btn green" onclick="confirmPresence()">Confirmar presença</button><div class="muted" id="presenceMsg"></div></div>
+</section>
+
+<section class="screen" id="alunos">
+ <div class="row between"><div><div class="section-title">Meus alunos</div><div class="muted">Cadastros, evolução e histórico.</div></div><button class="btn green small" onclick="openStudent()">＋ Aluno</button></div>
+ <div class="field"><input id="studentSearch" placeholder="🔎 Buscar aluno..." oninput="renderStudents()"></div>
+ <div id="studentList"></div>
+</section>
+
+<section class="screen" id="financeiro">
+ <div class="section-title">Financeiro</div>
+ <div class="grid">
+  <div class="card stat"><span>💵 Hoje</span><strong id="moneyToday">R$ 0,00</strong><small>Pagamentos recebidos</small></div>
+  <div class="card stat"><span>📈 Semana</span><strong id="moneyWeek">R$ 0,00</strong><small>Pagamentos recebidos</small></div>
+  <div class="card stat"><span>🏦 Mês</span><strong id="moneyMonth">R$ 0,00</strong><small>Pagamentos recebidos</small></div>
+  <div class="card stat"><span>⌛ Pendente</span><strong id="moneyPending">R$ 0,00</strong><small>Aulas a receber</small></div>
+ </div>
+ <div class="card"><div class="row between"><strong>Minha chave PIX</strong><button class="btn light small" onclick="copyPix()">📋 Copiar</button></div><div id="pixDisplay" style="font-weight:800;margin:8px 0;word-break:break-all">Cadastre sua chave no Perfil</div><div class="muted">Compartilhe sua chave diretamente com o aluno.</div></div>
+ <div class="card"><strong>Pacotes de aulas</strong><div class="grid" style="margin-top:10px"><div class="card"><b>5 aulas</b><div class="muted">Pacote inicial</div><strong id="pack5">—</strong></div><div class="card"><b>10 aulas</b><div class="muted">Mais procurado</div><strong id="pack10">—</strong></div><div class="card"><b>20 aulas</b><div class="muted">Melhor custo</div><strong id="pack20">—</strong></div></div><button class="btn light" onclick="go('perfil')">Configurar preços e pacotes</button></div>
+ <div class="row between"><strong>Aulas e pagamentos</strong><button class="btn green small" onclick="openPayment()">＋ Registrar pagamento</button></div><div id="paymentList" class="card"></div>
+ <div class="actions"><button class="btn" onclick="alert('Solicitação de saque: este app registra seu controle financeiro. Faça o saque pelo banco ou instituição da sua conta.')">Solicitar saque</button></div>
+</section>
+
+<section class="screen" id="simulado">
+ <div class="section-title">Simulado DETRAN + placas</div>
+ <div class="card"><div class="row between"><div><strong>📝 Simulado teórico</strong><div class="muted">30 questões • cronômetro de 40 minutos</div></div><span class="pill blue">Treino</span></div><p class="muted">Questões educativas de treinamento, não oficiais. Responda e veja sua pontuação ao final.</p><button class="btn green" onclick="startQuiz()">Começar simulado</button><div id="quizArea"></div></div>
+ <div class="card"><strong>🚦 Jogo das placas</strong><p class="muted">Observe a placa e escolha o significado correto.</p><div id="signGame"><div style="font-size:58px;text-align:center">🛑</div><button class="btn green" onclick="nextSign()">Jogar / próxima placa</button></div></div>
+ <div class="card"><strong>📚 Dicas rápidas</strong><details open><summary>Direção defensiva</summary><p class="muted">Mantenha distância de segurança, adapte a velocidade, antecipe riscos e evite distrações.</p></details><details><summary>Legislação</summary><p class="muted">Respeite sinalização, limites de velocidade, preferência e documentação obrigatória.</p></details><details><summary>Primeiros socorros</summary><p class="muted">Sinalize o local, acione o serviço de emergência e não movimente a vítima, salvo risco imediato.</p></details></div>
+ <div class="card"><strong>✅ Checklist do exame prático</strong><div class="muted">Use para orientar o aluno antes do exame. Critérios podem variar conforme as regras vigentes.</div>
+  <label class="checkline"><input type="checkbox"> Ajustar banco, espelhos e cinto/capacete</label><label class="checkline"><input type="checkbox"> Sinalizar corretamente as manobras</label><label class="checkline"><input type="checkbox"> Observar espelhos e pontos cegos</label><label class="checkline"><input type="checkbox"> Controlar embreagem, aceleração e frenagem</label><label class="checkline"><input type="checkbox"> Executar baliza / percurso com segurança</label><label class="checkline"><input type="checkbox"> Respeitar placas, faixa e preferência</label><label class="checkline"><input type="checkbox"> Evitar infrações e condutas eliminatórias</label>
+ </div>
+</section>
+
+
+<section class="screen" id="planos">
+ <div class="row between"><div class="section-title">Planos e assinaturas</div><button class="btn light small" id="adminPlanButton" onclick="go('admin')" style="display:none">Painel ADM</button></div>
+ <div class="card">
+  <div class="row between"><div><strong>Seu plano atual</strong><div class="muted" id="currentPlanLabel">Grátis</div></div><span class="pill" id="currentPlanStatus">Ativo</span></div>
+  <p class="muted" id="planInfoText">Você está usando o plano gratuito.</p>
+ </div>
+ <div class="plan-grid">
+  <div class="plan-card">
+   <span class="pill">SEMPRE GRATUITO</span><h3>Plano Grátis</h3><div class="plan-price">R$ 0,00</div>
+   <ul><li>Até 5 alunos cadastrados</li><li>Até 10 aulas por mês</li><li>Financeiro básico</li><li>Simulado limitado a 5 questões por dia</li></ul>
+   <button class="btn light" onclick="chooseFreePlan()">Continuar no Grátis</button>
+  </div>
+  <div class="plan-card featured">
+   <span class="pill">7 DIAS GRÁTIS</span><h3>PRO Mensal</h3><div class="plan-price">R$ 39,90 <small style="font-size:13px">/mês</small></div>
+   <ul><li>7 dias grátis para experimentar</li><li>Mais alunos e aulas</li><li>Agenda e financeiro completos</li><li>Relatórios, simulados e vitrine</li></ul>
+   <button class="btn green" onclick="requestPlan('pro_trial')">Começar 7 dias grátis</button>
+  </div>
+  <div class="plan-card">
+   <span class="pill blue">PLANO ANUAL</span><h3>PRO Anual</h3><div class="plan-price">R$ 390,00 <small style="font-size:13px">/ano</small></div>
+   <ul><li>Acesso PRO por 12 meses</li><li>Pagamento anual</li><li>Recursos profissionais completos</li></ul>
+   <button class="btn" onclick="requestPlan('pro_annual')">Escolher PRO Anual</button>
+  </div>
+  <div class="plan-card">
+   <span class="pill amber">PARA EMPRESAS</span><h3>Autoescola</h3><div class="plan-price">R$ 49,90 <small style="font-size:13px">/mês por instrutor</small></div>
+   <ul><li>Gestão por instrutor</li><li>Plano calculado por quantidade de instrutores</li><li>Painel para autoescola</li></ul>
+   <div class="field"><label>Quantidade de instrutores</label><input type="number" id="schoolSeats" min="1" value="1"></div>
+   <div class="muted" id="schoolTotal">Total: R$ 49,90/mês</div>
+   <button class="btn" onclick="requestPlan('school')">Solicitar plano Autoescola</button>
+  </div>
+ </div>
+ <div class="card" style="margin-top:14px">
+  <strong>Pagamento por PIX</strong>
+  <p class="muted">O QR Code e o código PIX serão gerados aqui após conectar a conta do Mercado Pago e configurar a confirmação segura no servidor.</p>
+  <div class="qr-placeholder">QR Code PIX<br>Disponível após integração do pagamento</div>
+  <div class="field"><label>Código PIX copia e cola</label><textarea id="pixCheckoutCode" readonly placeholder="Aguardando integração com o processador de pagamento"></textarea></div>
+  <button class="btn light" onclick="copyCheckoutPix()" disabled>Copiar código PIX</button>
+  <div class="muted" style="margin-top:10px">Não faça pagamentos para chaves exibidas fora do checkout oficial. A ativação só ocorrerá após confirmação do provedor.</div>
+ </div>
+ <div class="card"><strong>Solicitação de plano</strong><div id="planRequestStatus" class="muted">Nenhuma solicitação pendente.</div></div>
+</section>
+
+<section class="screen" id="admin">
+ <div class="section-title">Painel administrativo</div>
+ <div class="notice">Acesso protegido por permissão administrativa do Firebase. O botão não concede acesso por si só.</div>
+ <div class="grid">
+  <div class="card stat"><span>👥</span><strong id="adminUsersCount">—</strong><small>Contas cadastradas</small></div>
+  <div class="card stat"><span>⭐</span><strong id="adminProCount">—</strong><small>Contas PRO</small></div>
+ </div>
+ <div class="card"><div class="row between"><strong>Instrutores cadastrados</strong><button class="btn light small" onclick="loadAdminUsers()">Atualizar</button></div><div id="adminUsersList" class="muted" style="margin-top:10px">Carregue a lista.</div></div>
+</section>
+
+<section class="screen" id="perfil">
+ <div class="section-title">Meu perfil e vitrine</div>
+ <div class="card">
+  <div class="row"><div class="photo" id="profilePhoto">👨‍🏫</div><div><strong id="profilePreviewName">Seu nome</strong><div class="muted" id="profilePreviewMeta">Instrutor • Sua cidade</div><div class="stars" id="ratingStars">☆☆☆☆☆</div></div></div>
+  <div class="field"><label>Foto do instrutor</label><input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(this)"></div>
+  <div class="formgrid">
+   <div class="field"><label>Nome completo</label><input id="pName" placeholder="Seu nome"></div>
+   <div class="field"><label>Categoria</label><select id="pCategory"><option>A</option><option>B</option><option>AB</option></select></div>
+   <div class="field"><label>Cidade que atende</label><input id="pCity" placeholder="Cidade / UF"></div>
+   <div class="field"><label>WhatsApp (com DDD)</label><input id="pPhone" inputmode="tel" placeholder="5511999999999"></div>
+   <div class="field"><label>Preço por aula (R$)</label><input id="pPrice" type="number" min="0" step=".01" placeholder="80"></div>
+   <div class="field"><label>Chave PIX</label><input id="pPix" placeholder="CPF, e-mail, telefone ou aleatória"></div>
+   <div class="field full"><label>Veículo utilizado (modelo)</label><input id="pCar" placeholder="Ex.: Fiat Argo 1.0, com comando duplo"></div>
+   <div class="field full"><label>Apresentação / diferenciais</label><textarea id="pBio" placeholder="Conte como são suas aulas..."></textarea></div>
+  </div>
+  <button class="btn green" onclick="saveProfile()">Salvar meu perfil</button>
+ </div>
+ <div class="card"><strong>Alunos me encontram por aqui</strong><p class="muted">Compartilhe sua vitrine. O link abre este app no aparelho de quem receber.</p><div class="actions"><button class="btn" onclick="shareProfile()">🔗 Compartilhar perfil</button><button class="btn green" onclick="openWhatsApp()">WhatsApp direto</button></div></div>
+ <div class="card"><strong>⭐ Avaliações dos alunos</strong><p class="muted">As avaliações ficam vinculadas à sua conta e sincronizadas quando o Firebase está conectado.</p><div id="reviews"></div><button class="btn light" onclick="openReview()">＋ Adicionar avaliação</button></div>
+</section>
+<div class="footer">Feito pela APPNEX - NEX IA</div>
+</main>
+<nav class="bottom">
+ <button class="nav active" data-screen="home" onclick="go('home')"><b>🏠</b>Início</button>
+ <button class="nav" data-screen="agenda" onclick="go('agenda')"><b>🗓️</b>Agenda</button>
+ <button class="nav" data-screen="alunos" onclick="go('alunos')"><b>🎓</b>Alunos</button>
+ <button class="nav" data-screen="financeiro" onclick="go('financeiro')"><b>💰</b>Financeiro</button>
+ <button class="nav" data-screen="simulado" onclick="go('simulado')"><b>🚦</b>Simulado</button>
+ <button class="nav" data-screen="perfil" onclick="go('perfil')"><b>👤</b>Perfil</button>
+</nav>
+</div>
+
+<div class="modal" id="modal"><div class="modalbox"><div class="modalhead"><strong id="modalTitle">Cadastro</strong><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const plusDays=(date,n)=>{let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const parseDate=s=>new Date(s+'T12:00:00');
+
+// Firebase: Auth + Cloud Firestore. A configuração abaixo é a recebida do proprietário do projeto.
+const firebaseConfig = {
+ apiKey: "AIzaSyArajV53OHd9Uqx3qrrDUB1mz0R4Yqplik",
+ authDomain: "appnex-hub.firebaseapp.com",
+ projectId: "appnex-hub",
+ storageBucket: "appnex-hub.firebasestorage.app",
+ messagingSenderId: "706659921946",
+ appId: "1:706659921946:web:2c2065bbf8960b8ea0e1a3",
+ measurementId: "G-FYCJ5NCR93"
+};
+let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active'}, cloudReady=false, isAdmin=false, adminModeLogin=false, authMode='login', saveTimer=null;
+try { if(window.firebase){firebase.initializeApp(firebaseConfig);auth=firebase.auth();cloud=firebase.firestore();} }
+catch(e){ console.error(e); }
+let db=JSON.parse(localStorage.getItem('meuInstrutorPro')||'{}');
+db.profile=db.profile||{};db.students=db.students||[];db.lessons=db.lessons||[];db.payments=db.payments||[];db.reviews=db.reviews||[];
+let selectedDate=today(),weekOffset=0,selectedLesson=null,quiz=null,quizTimer=null,signIndex=0,photoData='';
+function persist(){
+ localStorage.setItem('meuInstrutorPro',JSON.stringify(db));
+ if(currentUser && cloud && cloudReady){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+   try{
+    const payload=JSON.parse(JSON.stringify(db));
+    // Foto permanece no aparelho nesta versão para evitar exceder o limite de tamanho de um documento Firestore.
+    if(payload.profile && payload.profile.photo && payload.profile.photo.length>300000) payload.profile.photo='';
+    await cloud.collection('users').doc(currentUser.uid).collection('appData').doc('main').set({payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    const meta={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(db.profile.name) meta.displayName=db.profile.name;
+    if(db.profile.phone) meta.phone=db.profile.phone;
+    if(db.profile.city) meta.city=db.profile.city;
+    await cloud.collection('users').doc(currentUser.uid).set(meta,{merge:true});
+   }catch(e){console.error(e);showAuthMessage('Não foi possível sincronizar. Verifique a conexão e as regras do Firestore.');}
+  },650);
+ }
+}
+function showAuthMessage(msg){const el=$('authMessage');if(el)el.textContent=msg;}
+function setAuthMode(mode){
+ authMode=mode;adminModeLogin=mode==='admin';
+ $('authTitle').textContent=mode==='register'?'Criar sua conta':mode==='admin'?'Acesso administrativo':'Bem-vindo ao Meu Instrutor Pro';
+ $('authSubtitle').textContent=mode==='register'?'Cadastre-se para começar a organizar suas aulas.':mode==='admin'?'Entre com uma conta autorizada pela administração APPNEX.':'Entre na sua conta para acessar sua agenda e seus alunos.';
+ $('authMainBtn').textContent=mode==='register'?'Criar conta':mode==='admin'?'Entrar como administrador':'Entrar';
+ $('authNameWrap').classList.toggle('hide',mode!=='register');
+ showAuthMessage(mode==='admin'?'Somente contas com permissão administrativa podem acessar o painel.':'Seus dados serão sincronizados com o Firebase.');
+}
+let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
+function withAuthTimeout(promise,ms=15000,label='Firebase'){
+ let timer;
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{const e=new Error('Tempo esgotado na etapa: '+label+'. Confira a conexão e as permissões do Firebase.');e.code='app/timeout';reject(e);},ms);});
+ return Promise.race([Promise.resolve(promise),timeout]).finally(()=>clearTimeout(timer));
+}
+async function finishAuthenticatedSession(user){
+ if(!user || !cloud) throw new Error('Não foi possível iniciar a conexão com o Firestore.');
+ if(lastLoadedUid===user.uid && $('mainApp').style.display==='block') return;
+ if(authSessionPromise) return authSessionPromise;
+ authSessionPromise=(async()=>{
+  showAuthMessage('Etapa 1/3: verificando sua sessão...');
+  const token=await withAuthTimeout(user.getIdTokenResult(true),20000,'validar sessão');
+  isAdmin=token.claims.admin===true;
+  if(adminModeLogin && !isAdmin){
+   await auth.signOut();
+   throw new Error('Esta conta não possui permissão de administrador.');
+  }
+  showAuthMessage('Etapa 2/3: buscando seu perfil no Firestore...');
+  await withAuthTimeout(loadCloudData(),25000,'ler perfil e dados no Firestore');
+  lastLoadedUid=user.uid;
+  showAuthMessage('Etapa 3/3: abrindo o aplicativo...');
+  showApp();
+  if(isAdmin) loadAdminUsers();
+ })();
+ try{await authSessionPromise;}
+ finally{authSessionPromise=null;}
+}
+async function handleAuth(){
+ if(!auth || !cloud){showAuthMessage('Firebase não carregou. Verifique sua conexão e recarregue o arquivo.');return;}
+ const email=$('authEmail').value.trim(),pass=$('authPassword').value;
+ if(!email||!pass){showAuthMessage('Informe e-mail e senha.');return;}
+ if(authFlowInProgress)return;
+ const modeAtStart=authMode;
+ const btn=$('authMainBtn');
+ authFlowInProgress=true;btn.disabled=true;btn.textContent='Conectando...';
+ showAuthMessage('Etapa 1/3: conectando ao Firebase Authentication...');
+ try{
+  let user;
+  if(modeAtStart==='register'){
+   const name=$('authName').value.trim();
+   if(pass.length<6) throw new Error('A senha precisa ter pelo menos 6 caracteres.');
+   if(!name) throw new Error('Informe seu nome completo.');
+   const cred=await withAuthTimeout(auth.createUserWithEmailAndPassword(email,pass),25000,'criar conta no Authentication');
+   user=cred.user;
+   showAuthMessage('Etapa 2/3: criando seu perfil no Firestore...');
+   await withAuthTimeout(cloud.collection('users').doc(user.uid).set({
+    email,displayName:name,plan:'free',planStatus:'active',accountType:'instructor',
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   }),25000,'gravar perfil no Firestore');
+  }else{
+   const cred=await withAuthTimeout(auth.signInWithEmailAndPassword(email,pass),25000,'entrar no Authentication');
+   user=cred.user;
+  }
+  currentUser=user;
+  await finishAuthenticatedSession(user);
+ }catch(e){
+  console.error('Falha na autenticação/inicialização:',e);
+  const detail=firebaseError(e);
+  showAuthMessage('Não foi possível concluir: '+detail+(e.code?' (código: '+e.code+')':''));
+  $('authGate').style.display='flex';
+  $('mainApp').style.display='none';
+ }finally{
+  authFlowInProgress=false;
+  btn.disabled=false;
+  btn.textContent=modeAtStart==='register'?'Criar conta':modeAtStart==='admin'?'Entrar como administrador':'Entrar';
+ }
+}
+function firebaseError(e){
+ const map={'auth/email-already-in-use':'Este e-mail já possui uma conta.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'A senha é muito fraca.','auth/user-not-found':'Conta não encontrada.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','permission-denied':'Acesso bloqueado pelas regras do Firestore. Confira se as regras foram publicadas.', 'firestore/permission-denied':'Acesso bloqueado pelas regras do Firestore. Confira se as regras foram publicadas.', 'unavailable':'Firebase temporariamente indisponível. Verifique sua conexão.', 'deadline-exceeded':'O Firebase demorou demais para responder. Tente novamente.','app/timeout':'A operação demorou demais para responder.'};
+ return map[e.code]||e.message||'Ocorreu um erro. Tente novamente.';
+}
+async function resetPassword(){
+ const email=$('authEmail').value.trim();if(!email){showAuthMessage('Digite seu e-mail para receber o link de recuperação.');return;}
+ try{await auth.sendPasswordResetEmail(email);showAuthMessage('Enviamos um link de recuperação para seu e-mail.');}catch(e){showAuthMessage(firebaseError(e));}
+}
+async function signOutApp(){if(auth)await auth.signOut();location.reload();}
+function ensureDbShape(data){data=data||{};data.profile=data.profile||{};data.students=data.students||[];data.lessons=data.lessons||[];data.payments=data.payments||[];data.reviews=data.reviews||[];return data;}
+async function loadCloudData(){
+ cloudReady=false;
+ const ref=cloud.collection('users').doc(currentUser.uid);
+ const snap=await ref.get();
+ accountData=snap.exists?snap.data():{plan:'free',planStatus:'active'};
+ if(!snap.exists) await ref.set({email:currentUser.email||'',plan:'free',planStatus:'active',accountType:'instructor',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ const appSnap=await ref.collection('appData').doc('main').get();
+ if(appSnap.exists && appSnap.data().payload){db=ensureDbShape(appSnap.data().payload);localStorage.setItem('meuInstrutorPro',JSON.stringify(db));}
+ else{
+  const local=ensureDbShape(JSON.parse(localStorage.getItem('meuInstrutorPro')||'{}'));
+  const hasLocal=local.students.length||local.lessons.length||local.payments.length||local.profile.name;
+  if(hasLocal && confirm('Encontramos dados antigos salvos neste celular. Deseja importar esses dados para sua conta Firebase?')) db=local;
+  else db=ensureDbShape({});
+  cloudReady=true;persist();
+ }
+ cloudReady=true;
+}
+function updatePlanLabels(){
+ const plan=accountData.plan||'free', names={free:'Grátis',pro:'PRO',pro_annual:'PRO Anual',school:'Autoescola'};
+ const label=names[plan]||'Grátis';
+ if($('currentPlanLabel'))$('currentPlanLabel').textContent=label;
+ if($('homePlanLabel'))$('homePlanLabel').textContent=label;
+ if($('currentPlanStatus'))$('currentPlanStatus').textContent=accountData.planStatus==='active'?'Ativo':(accountData.planStatus||'Em análise');
+ if($('planInfoText'))$('planInfoText').textContent=plan==='free'?'Seu plano gratuito inclui até 5 alunos, 10 aulas por mês, financeiro básico e 5 questões diárias.':'Seu plano está registrado na sua conta.';
+ if($('homePlanHint'))$('homePlanHint').textContent=accountData.plan==='free'?'Você está no plano gratuito. Conheça os recursos PRO.':'Plano '+label+' vinculado à sua conta.';
+}
+function showApp(){ $('authGate').style.display='none';$('mainApp').style.display='block';$('adminShortcut').classList.toggle('hide',!isAdmin);if($('adminPlanButton'))$('adminPlanButton').style.display=isAdmin?'inline-flex':'none';updatePlanLabels();renderAll(); }
+async function requestPlan(plan){
+ if(!currentUser){alert('Entre na sua conta primeiro.');return;}
+ let seats=plan==='school'?Math.max(1,Number($('schoolSeats').value)||1):1;
+ try{
+  await cloud.collection('planRequests').doc(currentUser.uid).set({uid:currentUser.uid,email:currentUser.email||'',requestedPlan:plan,seats,monthlyValue:plan==='school'?49.90*seats:plan==='pro_trial'?39.90:390,period:plan==='pro_annual'?'year':'month',status:'pending',requestedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  $('planRequestStatus').textContent='Solicitação enviada. A ativação será confirmada após a configuração do servidor de planos e, quando aplicável, a confirmação do pagamento.';
+  alert('Solicitação registrada. O plano ainda não foi ativado automaticamente.');
+ }catch(e){alert('Não foi possível registrar a solicitação: '+firebaseError(e));}
+}
+function chooseFreePlan(){alert('Você pode continuar usando o plano Grátis. Os limites serão aplicados após configurarmos as regras de plano no servidor.');}
+function copyCheckoutPix(){const v=$('pixCheckoutCode').value;if(!v){alert('O código PIX ainda não foi gerado.');return;}navigator.clipboard?.writeText(v).then(()=>alert('Código PIX copiado!'));}
+async function loadAdminUsers(){
+ if(!isAdmin){alert('Acesso não autorizado.');return;}
+ try{
+  const snap=await cloud.collection('users').limit(100).get();let users=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('adminUsersCount').textContent=users.length;$('adminProCount').textContent=users.filter(u=>['pro','pro_annual','school'].includes(u.plan)).length;
+  $('adminUsersList').innerHTML=users.length?users.map(u=>`<div class="item"><b>${escapeHtml(u.displayName||u.email||u.id)}</b><div class="muted">${escapeHtml(u.email||'')} • Plano: ${escapeHtml(u.plan||'free')} • ${escapeHtml(u.planStatus||'')}</div></div>`).join(''):'Nenhuma conta cadastrada.';
+ }catch(e){$('adminUsersList').textContent='Erro ao carregar: '+firebaseError(e);}
+}
+if(auth){
+ auth.onAuthStateChanged(async user=>{
+  currentUser=user;
+  if(authFlowInProgress)return;
+  if(!user){
+   cloudReady=false;isAdmin=false;lastLoadedUid='';
+   $('authGate').style.display='flex';$('mainApp').style.display='none';
+   return;
+  }
+  try{
+   await finishAuthenticatedSession(user);
+  }catch(e){
+   console.error('Erro ao carregar conta:',e);
+   showAuthMessage('Sua conta foi autenticada, mas não foi possível carregar os dados: '+firebaseError(e)+(e.code?' (código: '+e.code+')':''));
+   $('authGate').style.display='flex';$('mainApp').style.display='none';
+  }
+ });
+}
+
+function go(id){if(id==='admin'&&!isAdmin){alert('Acesso restrito à administração.');return;}document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));renderAll();window.scrollTo(0,0)}
+function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function profileForm(){let p=db.profile;$('pName').value=p.name||'';$('pCategory').value=p.category||'AB';$('pCity').value=p.city||'';$('pPhone').value=p.phone||'';$('pPrice').value=p.price||'';$('pPix').value=p.pix||'';$('pCar').value=p.car||'';$('pBio').value=p.bio||'';if(p.photo){$('profilePhoto').innerHTML='<img src="'+p.photo+'">';$('homeAvatar').innerHTML='<img src="'+p.photo+'">'}$('profilePreviewName').textContent=p.name||'Seu nome';$('profilePreviewMeta').textContent='Instrutor • '+(p.city||'Sua cidade');}
+function saveProfile(){db.profile={...db.profile,name:$('pName').value.trim(),category:$('pCategory').value,city:$('pCity').value.trim(),phone:$('pPhone').value.replace(/\D/g,''),price:Number($('pPrice').value)||0,pix:$('pPix').value.trim(),car:$('pCar').value.trim(),bio:$('pBio').value.trim(),photo:photoData||db.profile.photo||''};persist();renderAll();alert('Perfil salvo neste celular!')}
+function loadPhoto(input){let f=input.files[0];if(!f)return;if(f.size>900000){alert('Escolha uma foto de até 900 KB para não ocupar muito espaço.');input.value='';return}let r=new FileReader();r.onload=()=>{photoData=r.result;$('profilePhoto').innerHTML='<img src="'+photoData+'">'};r.readAsDataURL(f)}
+function openWhatsApp(){let p=db.profile;if(!p.phone){alert('Cadastre seu WhatsApp no perfil.');return}window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent('Olá! Encontrei seu perfil no Meu Instrutor Pro e gostaria de informações sobre aulas de direção.'),'_blank')}
+function shareProfile(){let url=location.href.split('#')[0];let msg='Conheça meu perfil de instrutor de direção: '+(db.profile.name||'Instrutor')+' • '+(db.profile.city||'')+' • '+url;if(navigator.share)navigator.share({title:'Meu Instrutor Pro',text:msg,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(msg).then(()=>alert('Link e apresentação copiados!'));else prompt('Copie o texto:',msg)}
+function openStudent(id){let s=db.students.find(x=>x.id===id)||{};modal(id?'Editar aluno':'Novo aluno',`<div class="formgrid"><div class="field full"><label>Nome completo</label><input id="sName" value="${escapeHtml(s.name||'')}"></div><div class="field"><label>Telefone / WhatsApp</label><input id="sPhone" value="${escapeHtml(s.phone||'')}"></div><div class="field"><label>CPF</label><input id="sCpf" value="${escapeHtml(s.cpf||'')}"></div><div class="field"><label>Categoria</label><select id="sCat"><option ${s.category==='A'?'selected':''}>A</option><option ${s.category==='B'?'selected':''}>B</option><option ${s.category==='AB'?'selected':''}>AB</option></select></div><div class="field"><label>Cidade</label><input id="sCity" value="${escapeHtml(s.city||'')}"></div><div class="field"><label>LADV / validade</label><input id="sLadv" value="${escapeHtml(s.ladv||'')}"></div><div class="field"><label>PIN de presença (4 dígitos)</label><input id="sPin" maxlength="4" inputmode="numeric" value="${escapeHtml(s.pin||'1234')}"></div><div class="field"><label>Total de aulas contratadas</label><input id="sTotal" type="number" min="0" value="${s.total??10}"></div></div><button class="btn green" onclick="saveStudent('${id||''}')">Salvar aluno</button>`)}
+function saveStudent(id){if(!id && accountData.plan==='free' && db.students.length>=5){alert('O plano Grátis permite até 5 alunos. Conheça o PRO na tela Planos.');return;}let obj={id:id||String(Date.now()),name:$('sName').value.trim(),phone:$('sPhone').value.trim(),cpf:$('sCpf').value.trim(),category:$('sCat').value,city:$('sCity').value.trim(),ladv:$('sLadv').value.trim(),pin:$('sPin').value.trim(),total:Number($('sTotal').value)||0};if(!obj.name){alert('Informe o nome do aluno.');return}if(!/^\d{4}$/.test(obj.pin)){alert('O PIN deve ter 4 dígitos.');return}let i=db.students.findIndex(x=>x.id===id);if(i>=0)db.students[i]=obj;else db.students.push(obj);persist();closeModal();renderAll()}
+function openLesson(date=selectedDate){let opts=db.students.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');modal('Cadastrar aula',`<div class="formgrid"><div class="field full"><label>Aluno</label><select id="lStudent"><option value="">Selecione</option>${opts}</select></div><div class="field"><label>Data</label><input id="lDate" type="date" value="${date}"></div><div class="field"><label>Horário</label><input id="lTime" type="time" value="08:00"></div><div class="field"><label>Duração (min)</label><input id="lDuration" type="number" value="50" min="15" step="5"></div><div class="field"><label>Valor (R$)</label><input id="lValue" type="number" min="0" step=".01" value="${db.profile.price||80}"></div><div class="field"><label>Categoria</label><select id="lCat"><option>A</option><option>B</option><option>AB</option></select></div><div class="field"><label>Tipo</label><select id="lType"><option>Prática</option><option>Teórica</option><option>Simulado</option><option>Exame</option></select></div><div class="field full"><label>Local / ponto de encontro</label><input id="lPlace" placeholder="Endereço ou ponto de encontro"></div><div class="field full"><label>Observações</label><textarea id="lNotes"></textarea></div></div><button class="btn green" onclick="saveLesson()">Salvar aula</button>`)}
+function saveLesson(){if(accountData.plan==='free' && db.lessons.filter(l=>l.date.slice(0,7)===today().slice(0,7)&&l.status!=='cancelada').length>=10){alert('O plano Grátis permite até 10 aulas por mês. Conheça o PRO na tela Planos.');return;}let student=db.students.find(s=>s.id===$('lStudent').value);if(!student){alert('Cadastre ou selecione um aluno.');return}let date=$('lDate').value,time=$('lTime').value,dur=Number($('lDuration').value)||50,start=new Date(date+'T'+time),end=new Date(start.getTime()+dur*60000);if(!date||!time){alert('Informe data e horário.');return}let conflict=db.lessons.some(l=>l.date===date&&l.status!=='cancelada'&&new Date(date+'T'+l.time)<end&&new Date(date+'T'+l.time).getTime()+(Number(l.duration)||50)*60000>start.getTime());if(conflict){alert('Conflito: já existe uma aula nesse intervalo. Escolha outro horário.');return}db.lessons.push({id:String(Date.now()),studentId:student.id,student:student.name,date,time,duration:dur,value:Number($('lValue').value)||0,category:$('lCat').value,type:$('lType').value,place:$('lPlace').value,notes:$('lNotes').value,status:'agendada',paid:false});persist();closeModal();selectedDate=date;renderAll()}
+function lessonStatus(l){return l.status==='cancelada'?'Cancelada':l.status==='falta'?'Falta':l.status==='presente'?'Presença confirmada':'Agendada'}
+function cancelLesson(id){let l=db.lessons.find(x=>x.id===id);if(!l)return;let hours=(new Date(l.date+'T'+l.time)-new Date())/36e5;if(hours<24){if(!confirm('Faltam menos de 24 horas. Registrar como falta?'))return;l.status='falta'}else{if(!confirm('Cancelar esta aula?'))return;l.status='cancelada'}persist();renderAll()}
+function markPaid(id){let l=db.lessons.find(x=>x.id===id);if(!l)return;l.paid=true;db.payments.push({id:String(Date.now()),lessonId:id,student:l.student,value:l.value,date:today(),method:'Registrado',note:'Pagamento de aula'});persist();renderAll()}
+function confirmPresence(){let pin=$('presencePin').value.trim();let l=db.lessons.find(x=>x.id===selectedLesson);if(!l){$('presenceMsg').textContent='Selecione uma aula na agenda.';return}let s=db.students.find(x=>x.id===l.studentId);if(!s||s.pin!==pin){$('presenceMsg').textContent='PIN incorreto. Confira com o aluno.';return}l.status='presente';l.attended=true;persist();$('presenceMsg').textContent='Presença confirmada para '+l.student+'.';renderAll()}
+function shiftWeek(n){weekOffset+=n;renderAgenda()}
+function renderAgenda(){let base=parseDate(plusDays(today(),weekOffset));let monday=new Date(base);let wd=(monday.getDay()+6)%7;monday.setDate(monday.getDate()-wd);let dates=Array.from({length:7},(_,i)=>{let d=new Date(monday);d.setDate(d.getDate()+i);return d.toISOString().slice(0,10)});$('weekLabel').textContent=dates[0].slice(8,10)+'/'+dates[0].slice(5,7)+' — '+dates[6].slice(8,10)+'/'+dates[6].slice(5,7);$('dayStrip').innerHTML=dates.map(d=>`<button class="day ${d===selectedDate?'active':''}" onclick="selectedDate='${d}';renderAgenda()">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][parseDate(d).getDay()]}<br><b>${d.slice(8,10)}</b></button>`).join('');$('selectedDateLabel').textContent='Aulas de '+selectedDate.split('-').reverse().join('/');let list=db.lessons.filter(l=>l.date===selectedDate&&l.status!=='cancelada').sort((a,b)=>a.time.localeCompare(b.time));$('slots').innerHTML=list.length?list.map(l=>`<div class="slot busy"><time>${l.time}</time><div class="slotinfo"><b>${escapeHtml(l.student)}</b><small>${l.type} • ${l.category} • ${money(l.value)} • ${lessonStatus(l)}</small></div><button class="btn light small" onclick="selectedLesson='${l.id}';$('presenceMsg').textContent='Aula selecionada: ${escapeHtml(l.student)}'">PIN</button><button class="btn red small" onclick="cancelLesson('${l.id}')">×</button></div>`).join(''):'<div class="empty">Nenhuma aula neste dia. Os horários livres estão disponíveis para cadastro.</div>'; }
+function renderStudents(){let q=($('studentSearch')?.value||'').toLowerCase();let list=db.students.filter(s=>s.name.toLowerCase().includes(q));$('studentList').innerHTML=list.length?list.map(s=>{let lessons=db.lessons.filter(l=>l.studentId===s.id&&l.attended).length;let pct=s.total?Math.min(100,Math.round(lessons/s.total*100)):0;return `<div class="card"><div class="row between"><div><strong>${escapeHtml(s.name)}</strong><div class="muted">${s.category} • ${escapeHtml(s.city||'Cidade não informada')}</div></div><span class="pill">${lessons}/${s.total} aulas</span></div><div class="progress"><span style="width:${pct}%"></span></div><div class="muted">${pct}% de evolução • ${Math.max(0,s.total-lessons)} aulas restantes</div><div class="actions" style="margin-top:10px"><button class="btn light small" onclick="studentDetails('${s.id}')">Ver ficha</button><button class="btn outline small" onclick="openStudent('${s.id}')">Editar</button><button class="btn red small" onclick="deleteStudent('${s.id}')">Excluir</button></div></div>`}).join(''):'<div class="empty">Nenhum aluno cadastrado.</div>'}
+function deleteStudent(id){if(!confirm('Excluir este aluno? O histórico das aulas permanecerá.'))return;db.students=db.students.filter(s=>s.id!==id);persist();renderAll()}
+function studentDetails(id){let s=db.students.find(x=>x.id===id);if(!s)return;let ls=db.lessons.filter(l=>l.studentId===id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));let count=ls.filter(l=>l.attended).length;modal('Ficha do aluno',`<h3>${escapeHtml(s.name)}</h3><p class="muted">${s.category} • ${escapeHtml(s.phone)} • CPF ${escapeHtml(s.cpf)} • LADV ${escapeHtml(s.ladv)}</p><div class="notice">${count} aulas realizadas de ${s.total}. Restam ${Math.max(0,s.total-count)}.</div><strong>Histórico e relatórios</strong>${ls.length?ls.map(l=>`<div class="item"><b>${l.date.split('-').reverse().join('/')} • ${l.time}</b><div class="muted">${l.type} • ${lessonStatus(l)} • ${escapeHtml(l.notes||'Sem observações')}</div><button class="btn light small" onclick="lessonReport('${l.id}')">Enviar relatório</button></div>`).join(''):'<p class="muted">Ainda não há aulas no histórico.</p>'}`)}
+function lessonReport(id){let l=db.lessons.find(x=>x.id===id),s=db.students.find(x=>x.id===l.studentId);modal('Relatório de aula',`<div class="field"><label>Acertos / pontos positivos</label><textarea id="rGood" placeholder="Ex.: boa observação dos espelhos"></textarea></div><div class="field"><label>Erros / pontos de atenção</label><textarea id="rBad" placeholder="Ex.: esqueceu a seta na conversão"></textarea></div><div class="field"><label>O que melhorar</label><textarea id="rImprove" placeholder="Baliza, rampa, conversão, seta, embreagem..."></textarea></div><button class="btn green" onclick="sendReport('${id}')">Preparar relatório no WhatsApp</button>`)}
+function sendReport(id){let l=db.lessons.find(x=>x.id===id),s=db.students.find(x=>x.id===l.studentId);let msg=`Relatório da aula - Meu Instrutor Pro\nAluno: ${s.name}\nData: ${l.date} às ${l.time}\nAcertos: ${$('rGood').value}\nPontos de atenção: ${$('rBad').value}\nMelhorar: ${$('rImprove').value}`;closeModal();if(s.phone)window.open('https://wa.me/'+s.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank');else{navigator.clipboard?.writeText(msg);alert('Aluno sem telefone cadastrado. Relatório copiado, se permitido pelo navegador.')} }
+function openPayment(){let opts=db.lessons.map(l=>`<option value="${l.id}">${escapeHtml(l.student)} • ${l.date} • ${money(l.value)}</option>`).join('');modal('Registrar pagamento',`<div class="field"><label>Aula relacionada</label><select id="payLesson"><option value="">Sem aula vinculada</option>${opts}</select></div><div class="field"><label>Valor recebido (R$)</label><input id="payValue" type="number" step=".01"></div><div class="field"><label>Forma de pagamento</label><select id="payMethod"><option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option></select></div><button class="btn green" onclick="savePayment()">Salvar pagamento</button>`)}
+function savePayment(){let l=db.lessons.find(x=>x.id===$('payLesson').value),v=Number($('payValue').value||l?.value||0);if(v<=0){alert('Informe um valor válido.');return}db.payments.push({id:String(Date.now()),lessonId:l?.id||'',student:l?.student||'Avulso',value:v,date:today(),method:$('payMethod').value});if(l)l.paid=true;persist();closeModal();renderAll()}
+function copyPix(){let p=db.profile.pix||'';if(!p){alert('Cadastre sua chave PIX no Perfil.');return}if(navigator.clipboard)navigator.clipboard.writeText(p).then(()=>alert('Chave PIX copiada!'));else prompt('Copie sua chave PIX:',p)}
+function dateInRange(d,a,b){return d>=a&&d<=b}
+function renderFinance(){let t=today(),weekStart=plusDays(t,-((parseDate(t).getDay()+6)%7)),month=t.slice(0,7);let sum=arr=>arr.reduce((a,x)=>a+Number(x.value||0),0);$('moneyToday').textContent=money(sum(db.payments.filter(p=>p.date===t)));$('moneyWeek').textContent=money(sum(db.payments.filter(p=>dateInRange(p.date,weekStart,t))));$('moneyMonth').textContent=money(sum(db.payments.filter(p=>p.date.startsWith(month))));$('moneyPending').textContent=money(sum(db.lessons.filter(l=>!l.paid&&l.status!=='cancelada')));$('pixDisplay').textContent=db.profile.pix||'Cadastre sua chave no Perfil';[5,10,20].forEach(n=>{$('pack'+n).textContent=db.profile.price?money(db.profile.price*n*(n===5?.97:n===10?.93:.88)):'Defina preço por aula'});$('paymentList').innerHTML=db.lessons.length?db.lessons.slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).map(l=>`<div class="item row between"><div><b>${escapeHtml(l.student)}</b><div class="muted">${l.date.split('-').reverse().join('/')} • ${l.type} • ${money(l.value)}</div></div>${l.paid?'<span class="pill">Pago</span>':`<button class="btn green small" onclick="markPaid('${l.id}')">Registrar pago</button>`}</div>`).join(''):'<div class="empty">Nenhuma aula registrada.</div>'}
+function renderHome(){let t=today(),weekStart=plusDays(t,-((parseDate(t).getDay()+6)%7)),weekEnd=plusDays(weekStart,6),month=t.slice(0,7);let upcoming=db.lessons.filter(l=>l.status==='agendada'&&(l.date+l.time)>=(t+new Date().toTimeString().slice(0,5))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));$('homeName').textContent=db.profile.name||'Seu nome aqui';$('homeCategory').textContent='Instrutor • Categoria '+(db.profile.category||'AB');$('homeCity').textContent=db.profile.city||'Sua cidade';if(db.profile.photo)$('homeAvatar').innerHTML='<img src="'+db.profile.photo+'">';$('statToday').textContent=db.lessons.filter(l=>l.date===t&&l.status!=='cancelada').length;$('statWeek').textContent=db.lessons.filter(l=>dateInRange(l.date,weekStart,weekEnd)&&l.status!=='cancelada').length;$('statMoney').textContent=money(db.payments.filter(p=>p.date.startsWith(month)).reduce((a,p)=>a+p.value,0));$('statStudents').textContent=db.students.length;$('nextLesson').innerHTML=upcoming.length?(()=>{let l=upcoming[0],s=db.students.find(x=>x.id===l.studentId);return `<div class="row between"><div><span class="pill blue">${l.date.split('-').reverse().join('/')} • ${l.time}</span><h3 style="margin:8px 0 2px">${escapeHtml(l.student)}</h3><div class="muted">${l.type} • ${l.category} • ${money(l.value)}</div><div class="muted">${escapeHtml(l.place||'Local não informado')}</div></div><span style="font-size:30px">🚗</span></div><button class="btn green" style="width:100%;margin-top:12px" onclick="lessonWhatsApp('${l.id}')">WhatsApp do aluno</button>`})():'<div class="empty">Nenhuma aula agendada. Que tal cadastrar a primeira?</div>'}
+function lessonWhatsApp(id){let l=db.lessons.find(x=>x.id===id),s=db.students.find(x=>x.id===l.studentId);if(!s?.phone){alert('Cadastre o telefone do aluno.');return}let msg=`Olá ${s.name}! Confirmando nossa aula de direção: ${l.date.split('-').reverse().join('/')} às ${l.time}. Local: ${l.place||'a combinar'}.`;window.open('https://wa.me/'+s.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(msg),'_blank')}
+function renderReviews(){$('reviews').innerHTML=db.reviews.length?db.reviews.map(r=>`<div class="item"><div class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><b>${escapeHtml(r.name)}</b><div class="muted">${escapeHtml(r.text)}</div></div>`).join(''):'<div class="empty">Ainda não há avaliações.</div>';$('ratingStars').textContent=db.reviews.length?('★'.repeat(Math.round(db.reviews.reduce((a,r)=>a+r.stars,0)/db.reviews.length))+'☆'.repeat(5-Math.round(db.reviews.reduce((a,r)=>a+r.stars,0)/db.reviews.length))):'☆☆☆☆☆'}
+function openReview(){modal('Avaliar instrutor',`<div class="field"><label>Seu nome</label><input id="revName"></div><div class="field"><label>Nota</label><select id="revStars"><option value="5">5 estrelas</option><option value="4">4 estrelas</option><option value="3">3 estrelas</option><option value="2">2 estrelas</option><option value="1">1 estrela</option></select></div><div class="field"><label>Comentário</label><textarea id="revText"></textarea></div><button class="btn green" onclick="saveReview()">Enviar avaliação</button>`)}
+function saveReview(){if(!$('revName').value.trim()){alert('Informe seu nome.');return}db.reviews.push({name:$('revName').value.trim(),stars:Number($('revStars').value),text:$('revText').value.trim()});persist();closeModal();renderReviews()}
+const signs=[{emoji:'🛑',q:'O que significa esta placa?',opts:['Parada obrigatória','Dê a preferência','Proibido estacionar'],a:0},{emoji:'🚫',q:'O que significa esta placa?',opts:['Sentido obrigatório','Proibido estacionar','Estacionamento permitido'],a:1},{emoji:'⚠️',q:'O que significa esta sinalização?',opts:['Advertência: atenção a perigo','Via preferencial','Fim de proibição'],a:0},{emoji:'➡️',q:'O que indica esta placa?',opts:['Curva acentuada','Siga em frente','Sentido obrigatório à direita'],a:2},{emoji:'🚸',q:'O que indica esta placa?',opts:['Área escolar / travessia de escolares','Passagem de nível','Ciclovia'],a:0}];
+function nextSign(){signIndex=(signIndex+1)%signs.length;let s=signs[signIndex];$('signGame').innerHTML=`<div style="font-size:58px;text-align:center">${s.emoji}</div><p class="question">${s.q}</p>${s.opts.map((o,i)=>`<button class="option" onclick="answerSign(${i})">${o}</button>`).join('')}<div id="signAnswer"></div><button class="btn light" onclick="nextSign()">Próxima placa</button>`}
+function answerSign(i){let s=signs[signIndex];$('signAnswer').innerHTML=i===s.a?'<p class="pill">Correto! Muito bem.</p>':'<p class="pill red">Não foi dessa vez. Resposta: '+s.opts[s.a]+'</p>'}
+const questions=[
+['Ao se aproximar de uma faixa de pedestres com pessoa atravessando, o condutor deve:', ['Acelerar para passar primeiro','Parar e dar preferência','Buzinar e seguir'],1],
+['A distância de segurança deve considerar:', ['Velocidade, clima e condições da via','Apenas o tamanho do veículo','Somente o limite da via'],0],
+['Em caso de aquaplanagem, é recomendado:', ['Frear bruscamente','Virar o volante rapidamente','Reduzir aceleração e manter direção firme'],2],
+['O uso do cinto de segurança é:', ['Obrigatório para ocupantes conforme legislação','Opcional no banco traseiro','Necessário apenas em rodovias'],0],
+['Uma atitude de direção defensiva é:', ['Disputar espaço','Antecipar situações de risco','Dirigir muito próximo'],1],
+['Ao encontrar sinal vermelho, deve-se:', ['Parar antes da linha de retenção','Avançar se não houver carros','Acelerar'],0],
+['Em acidente com vítima, a primeira atitude é:', ['Retirar a vítima imediatamente','Sinalizar o local e acionar emergência','Oferecer água'],1],
+['A seta deve ser acionada:', ['Depois de iniciar a manobra','Com antecedência antes da manobra','Somente à noite'],1],
+['Pneu com pressão inadequada pode:', ['Melhorar sempre a frenagem','Comprometer estabilidade e segurança','Não alterar a condução'],1],
+['Ao dirigir sob chuva forte, deve-se:', ['Aumentar velocidade','Reduzir velocidade e ampliar distância','Usar pisca-alerta em movimento normal'],1],
+['A placa de parada obrigatória exige:', ['Parada completa','Apenas reduzir','Buzinar'],0],
+['O condutor deve respeitar:', ['Somente placas de velocidade','Sinalização e regras de circulação','Apenas ordens de passageiros'],1],
+['O capacete para motociclista deve estar:', ['Afivelado e corretamente ajustado','Solto para conforto','No braço'],0],
+['Ao mudar de faixa, é importante:', ['Olhar apenas para frente','Sinalizar e verificar espelhos e ponto cego','Confiar que os outros vão parar'],1],
+['Dirigir após consumir álcool:', ['É permitido em pequenas quantidades','Compromete reflexos e é proibido','É seguro com café'],1],
+['A manutenção preventiva ajuda a:', ['Evitar falhas e aumentar segurança','Aumentar consumo','Dispensar inspeções'],0],
+['Em cruzamento sem sinalização, o condutor deve:', ['Acelerar','Redobrar atenção e aplicar regra de preferência','Fechar os olhos'],1],
+['A luz alta deve ser usada:', ['Sempre em vias iluminadas','Sem ofuscar outros usuários e conforme condições','Atrás de outro veículo'],1],
+['Ao ouvir sirene de veículo de emergência:', ['Facilitar a passagem com segurança','Acompanhar o veículo','Bloquear a via'],0],
+['A faixa contínua geralmente indica:', ['Permissão livre de ultrapassagem','Restrição à transposição/ultrapassagem','Estacionamento'],1],
+['O ponto cego é:', ['Área não coberta diretamente pelos espelhos','Área iluminada','Faixa exclusiva'],0],
+['Em descida longa, é mais seguro:', ['Usar marcha adequada e freio-motor','Descer em ponto morto','Desligar o motor'],0],
+['A embreagem deve ser utilizada para:', ['Desacoplar motor e transmissão nas trocas','Aumentar a pressão dos pneus','Acionar faróis'],0],
+['Ao estacionar, o veículo deve:', ['Obstruir a calçada','Respeitar regras e sinalização','Ficar em qualquer local'],1],
+['A sinalização de advertência serve para:', ['Alertar sobre condições ou perigos','Indicar preço','Substituir semáforos'],0],
+['Se um pneu estourar em movimento:', ['Segurar firme o volante e reduzir gradualmente','Frear de uma vez','Virar bruscamente'],0],
+['A condução econômica inclui:', ['Acelerações bruscas','Manter velocidade compatível e antecipar frenagens','Rodar sempre em alta rotação'],1],
+['Em neblina, o condutor deve:', ['Usar luz baixa e reduzir velocidade','Usar farol alto','Parar na faixa de rolamento'],0],
+['O respeito ao ciclista exige:', ['Manter distância lateral segura','Apertar o veículo contra o meio-fio','Buzinar continuamente'],0],
+['Antes de iniciar a viagem, é recomendável:', ['Verificar condições básicas do veículo','Ignorar alertas','Ajustar tudo em movimento'],0]
+];
+function startQuiz(){if(quizTimer)clearInterval(quizTimer);if(accountData.plan==='free'){const key='mip_free_quiz_'+currentUser.uid+'_'+today();const used=Number(localStorage.getItem(key)||0);if(used>=5){alert('Você já utilizou as 5 questões de hoje no plano Grátis. Conheça o PRO para ampliar o acesso.');return;}quiz={i:0,answers:[],seconds:10*60,freeMode:true,limit:5,storageKey:key};}else quiz={i:0,answers:[],seconds:40*60,freeMode:false,limit:30};renderQuestion();quizTimer=setInterval(()=>{if(!quiz)return;quiz.seconds--;let el=$('quizClock');if(el)el.textContent=Math.floor(quiz.seconds/60)+':'+String(quiz.seconds%60).padStart(2,'0');if(quiz.seconds<=0)finishQuiz()},1000)}
+function renderQuestion(){let q=questions[quiz.i];$('quizArea').innerHTML=`<div class="notice">Questão ${quiz.i+1}/${quiz.limit||30} • Tempo: <b id="quizClock">${Math.floor(quiz.seconds/60)}:${String(quiz.seconds%60).padStart(2,'0')}</b></div><p class="question">${q[0]}</p>${q[1].map((o,i)=>`<button class="option ${quiz.answers[quiz.i]===i?'selected':''}" onclick="quiz.answers[quiz.i]=${i};renderQuestion()">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}<div class="actions"><button class="btn light" ${quiz.i===0?'disabled':''} onclick="quiz.i--;renderQuestion()">Anterior</button><button class="btn green" onclick="${quiz.i===(quiz.limit||30)-1?'finishQuiz()':'quiz.i++;renderQuestion()'}">${quiz.i===(quiz.limit||30)-1?'Finalizar':'Próxima'}</button></div>`}
+function finishQuiz(){if(!quiz)return;clearInterval(quizTimer);let finishedQuiz=quiz;let score=questions.slice(0,finishedQuiz.limit||30).reduce((a,q,i)=>a+(finishedQuiz.answers[i]===q[2]?1:0),0);if(finishedQuiz.freeMode){localStorage.setItem(finishedQuiz.storageKey,String(Number(localStorage.getItem(finishedQuiz.storageKey)||0)+(finishedQuiz.limit||5)));} $('quizArea').innerHTML=`<div class="notice"><h2 style="margin:0">${score}/${finishedQuiz.limit||30} • ${Math.round(score/(finishedQuiz.limit||30)*100)}%</h2>${score>=Math.ceil((finishedQuiz.limit||30)*0.7)?'Bom resultado! Continue praticando.':'Revise os temas e tente novamente.'}</div><button class="btn green" onclick="startQuiz()">Refazer simulado</button>`;quiz=null}
+function renderPlans(){updatePlanLabels();const seats=$('schoolSeats');if(seats){const n=Math.max(1,Number(seats.value)||1);$('schoolTotal').textContent='Total: '+money(49.90*n)+'/mês';}}
+function renderAll(){profileForm();renderHome();renderAgenda();renderStudents();renderFinance();renderReviews();renderPlans();}
+setAuthMode('login');
+renderAll();
+document.addEventListener('input',e=>{if(e.target && e.target.id==='schoolSeats')renderPlans();});
+document.addEventListener('click',e=>{if(e.target && e.target.closest('[data-screen="admin"]') && isAdmin)loadAdminUsers();});
+</script>
+</body>
+</html>
