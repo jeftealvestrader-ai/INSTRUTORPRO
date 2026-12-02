@@ -609,7 +609,7 @@ button{cursor:pointer}
 
  <div class="card" style="margin-top:14px;border-left:4px solid var(--green)">
   <strong>🧾 Comprovante de Pagamento PIX</strong>
-  <p class="muted">Após fazer o pagamento do PIX, envie seu comprovante com seus dados (nome, e-mail, plano escolhido e referência PIX — sem necessidade de senha) para agilizar a liberação.</p>
+  <p class="muted">Após pagar via PIX, anexe a foto do comprovante e informe o ID do pagamento PIX. Ao enviar, salvamos no banco de dados e abrimos seu WhatsApp com seu nome, e-mail, plano escolhido e ID do PIX.</p>
   <div class="field">
    <label>Plano que deseja ativar</label>
    <select id="proofPlanSelect">
@@ -619,10 +619,15 @@ button{cursor:pointer}
    </select>
   </div>
   <div class="field">
-   <label>Observação ou código/ID do PIX (opcional)</label>
-   <input id="proofPixRef" placeholder="Ex.: Pago via PIX hoje às 08:15">
+   <label>ID de pagamento do PIX</label>
+   <input id="proofPixRef" placeholder="Ex.: E18236120202612020815... ou código PIX">
   </div>
-  <button class="btn emerald" style="width:100%" onclick="openReceiptModal()">📤 Enviar comprovante</button>
+  <div class="field">
+   <label>Foto / imagem do comprovante PIX</label>
+   <input type="file" id="proofImageInput" accept="image/*" onchange="loadReceiptImage(this)">
+   <div id="proofImagePreview" style="margin-top:8px"></div>
+  </div>
+  <button class="btn emerald" style="width:100%" onclick="sendReceiptToAdminAndWhats()">📤 Enviar comprovante</button>
   <div id="planRequestStatus" class="muted" style="margin-top:10px;font-weight:700"></div>
  </div>
 </section>
@@ -775,8 +780,8 @@ const firebaseConfig = {
  appId: "1:706659921946:web:2c2065bbf8960b8ea0e1a3",
  measurementId: "G-FYCJ5NCR93"
 };
-let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active',blocked:false}, cloudReady=false, isAdmin=false, adminModeLogin=false, authMode='login', saveTimer=null;
-let pendingRegistration=null;
+let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active',blocked:false}, cloudReady=false, isAdmin=false, adminModeLogin=(sessionStorage.getItem('appnex_admin_session')==='1'), authMode='login', saveTimer=null;
+let pendingRegistration=null, receiptPhotoData='';
 let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
 let planConfig={
  monthlyUrl:'https://mpago.la/2G4irgV',
@@ -806,7 +811,7 @@ if(isPublicView){
 }
 
 /* Compressão Automática de Imagem para evitar erro de limite */
-function compressImageFile(file, maxWidth=800, quality=0.72){
+function compressImageFile(file, maxWidth=750, quality=0.7){
  return new Promise((resolve, reject)=>{
   const reader=new FileReader();
   reader.onerror=()=>reject(new Error('Falha ao ler o arquivo de imagem.'));
@@ -1048,15 +1053,24 @@ async function finishAuthenticatedSession(user, forceAdmin=false){
   const uData=snap.exists?snap.data():{};
 
   if(uData.blocked===true && !forceAdmin && !tokenAdmin && uData.role!=='admin'){
+   sessionStorage.removeItem('appnex_admin_session');
    await auth.signOut();
    throw new Error('Sua conta está bloqueada. Entre em contato com o suporte APPNEX.');
   }
 
-  isAdmin=(forceAdmin || tokenAdmin || uData.role==='admin' || uData.isAdmin===true);
+  const persistedAdmin=(sessionStorage.getItem('appnex_admin_session')==='1');
+  isAdmin=(forceAdmin || persistedAdmin || tokenAdmin || uData.role==='admin' || uData.isAdmin===true);
 
   if(adminModeLogin && !isAdmin){
+   sessionStorage.removeItem('appnex_admin_session');
    await auth.signOut();
    throw new Error('Esta conta não possui permissão de administrador.');
+  }
+
+  if(isAdmin){
+   sessionStorage.setItem('appnex_admin_session','1');
+  }else{
+   sessionStorage.removeItem('appnex_admin_session');
   }
 
   showAuthMessage('Carregando seus dados...');
@@ -1107,11 +1121,13 @@ async function handleAuth(){
  authFlowInProgress=true;btn.disabled=true;btn.textContent='Conectando...';
  showAuthMessage('Conectando ao servidor...');
  try{
+  if(modeAtStart==='admin') sessionStorage.setItem('appnex_admin_session','1');
   const cred=await withAuthTimeout(auth.signInWithEmailAndPassword(email,pass),20000,'entrar');
   currentUser=cred.user;
   await finishAuthenticatedSession(cred.user, modeAtStart==='admin');
  }catch(e){
   console.error(e);
+  sessionStorage.removeItem('appnex_admin_session');
   showAuthMessage('Não foi possível entrar: '+firebaseError(e));
   $('authGate').style.display='flex';
   $('mainApp').style.display='none';
@@ -1140,6 +1156,7 @@ async function acceptTermsAndCreateAccount(){
  showAuthMessage('Criando sua conta no Firebase...');
 
  try{
+  if(reg.isAdminAccount) sessionStorage.setItem('appnex_admin_session','1');
   const cred=await withAuthTimeout(auth.createUserWithEmailAndPassword(reg.email,reg.pass),20000,'criar conta');
   const user=cred.user;
   currentUser=user;
@@ -1169,6 +1186,7 @@ async function acceptTermsAndCreateAccount(){
   await finishAuthenticatedSession(user, reg.isAdminAccount);
  }catch(e){
   console.error(e);
+  sessionStorage.removeItem('appnex_admin_session');
   showAuthMessage('Erro ao criar conta: '+firebaseError(e));
   $('authGate').style.display='flex';
   $('mainApp').style.display='none';
@@ -1211,6 +1229,7 @@ async function resetPassword(){
 }
 async function signOutApp(){
  toggleTopMenu(false);
+ sessionStorage.removeItem('appnex_admin_session');
  document.body.classList.remove('admin-only-mode');
  if(auth)await auth.signOut();
  location.reload();
@@ -1275,7 +1294,17 @@ function showApp(){
  renderAll();
 }
 
-/* Planos e Comprovante PIX (sem senha) */
+/* Planos e Comprovante PIX com Foto + WhatsApp (Nome, E-mail, Plano, ID PIX) */
+async function loadReceiptImage(input){
+ let f=input.files[0];if(!f)return;
+ try{
+  receiptPhotoData=await compressImageFile(f, 700, 0.68);
+  $('proofImagePreview').innerHTML='<img src="'+receiptPhotoData+'" alt="Comprovante PIX" style="width:100%;max-height:200px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff">';
+ }catch(e){
+  alert(e.message||'Não foi possível carregar a imagem do comprovante.');
+ }
+}
+
 async function requestPlan(plan){
  if(!currentUser){alert('Entre na sua conta primeiro.');return;}
  let seats=plan==='school'?Math.max(1,Number($('schoolSeats').value)||1):1;
@@ -1291,70 +1320,43 @@ async function requestPlan(plan){
    status:'pending',
    requestedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-  $('planRequestStatus').textContent='Solicitação registrada! Após pagar via PIX, toque em "Enviar comprovante".';
+  $('planRequestStatus').textContent='Solicitação registrada! Após pagar via PIX, anexe o comprovante e toque em "Enviar comprovante".';
   alert('Solicitação registrada!');
  }catch(e){alert('Erro ao solicitar plano: '+firebaseError(e));}
 }
 
-function openReceiptModal(){
+async function sendReceiptToAdminAndWhats(){
  if(!currentUser){alert('Entre na sua conta primeiro.');return;}
  const clientName=db.profile.name||currentUser.displayName||'Não informado';
  const clientEmail=currentUser.email||'Não informado';
  const planChoice=$('proofPlanSelect')?.value||'PRO Mensal';
- const pixRef=$('proofPixRef')?.value.trim()||'Não informado';
- const pixDest=planConfig.pixKey||db.profile.pix||'contato@appnex.app.br';
+ const pixId=$('proofPixRef')?.value.trim()||'Não informado';
 
- const summary=`*COMPROVANTE DE PAGAMENTO PIX - MEU INSTRUTOR PRO*\n`+
-  `👤 Nome: ${clientName}\n`+
-  `✉️ E-mail: ${clientEmail}\n`+
-  `⭐ Plano: ${planChoice}\n`+
-  `🔑 PIX Destino/Ref: ${pixDest}\n`+
-  `📝 Detalhe/ID PIX: ${pixRef}\n`+
-  `🆔 ID Conta: ${currentUser.uid}`;
-
- modal('📤 Enviar Comprovante PIX',`
-  <div class="showcase-cat" style="margin-top:0">
-   <div class="showcase-cat-title">Dados que serão enviados (sem senha)</div>
-   <div style="font-size:13px;line-height:1.75;color:var(--navy)">
-    <b>Nome:</b> ${escapeHtml(clientName)}<br>
-    <b>E-mail:</b> ${escapeHtml(clientEmail)}<br>
-    <b>Plano escolhido:</b> ${escapeHtml(planChoice)}<br>
-    <b>Chave/Ref. PIX:</b> ${escapeHtml(pixDest)}<br>
-    <b>Observação/ID:</b> ${escapeHtml(pixRef)}
-   </div>
-  </div>
-  <div class="actions" style="margin-top:14px">
-   <button class="btn emerald" onclick="submitReceipt('whatsapp', \`${encodeURIComponent(summary)}\`, '${escapeHtml(planChoice)}', '${escapeHtml(pixRef)}')">Enviar via WhatsApp</button>
-   <button class="btn light" onclick="submitReceipt('email', \`${encodeURIComponent(summary)}\`, '${escapeHtml(planChoice)}', '${escapeHtml(pixRef)}')">Enviar via E-mail</button>
-  </div>
- `);
-}
-
-async function submitReceipt(channel, encodedMsg, planChoice, pixRef){
- const msg=decodeURIComponent(encodedMsg);
  try{
-  if(cloud && currentUser){
+  if(cloud){
    await cloud.collection('paymentReceipts').add({
     uid:currentUser.uid,
-    clientName:db.profile.name||currentUser.displayName||'Não informado',
-    email:currentUser.email||'',
+    clientName,
+    email:clientEmail,
     plan:planChoice,
-    pixKey:planConfig.pixKey||'',
-    pixRef,
-    channel,
+    pixPaymentId:pixId,
+    receiptPhoto:receiptPhotoData||'',
     status:'aguardando_liberacao',
     createdAt:firebase.firestore.FieldValue.serverTimestamp()
    });
   }
-  $('planRequestStatus').textContent='✅ Comprovante enviado para o plano: '+planChoice+'. Aguarde a confirmação do administrador.';
- }catch(e){console.warn(e);}
-
- closeModal();
- if(channel==='whatsapp'){
-  window.open('https://wa.me/5515935004144?text='+encodeURIComponent(msg),'_blank');
- }else{
-  location.href='mailto:contato@appnex.app.br?subject='+encodeURIComponent('Comprovante PIX - '+planChoice)+'&body='+encodeURIComponent(msg);
+  $('planRequestStatus').textContent='✅ Comprovante salvo e enviado para o Painel do ADM!';
+ }catch(e){
+  alert('Erro ao salvar comprovante: '+firebaseError(e));
  }
+
+ const msg=`*COMPROVANTE PIX - MEU INSTRUTOR PRO*\n`+
+  `👤 Nome: ${clientName}\n`+
+  `✉️ E-mail: ${clientEmail}\n`+
+  `⭐ Plano escolhido: ${planChoice}\n`+
+  `🧾 ID de pagamento PIX: ${pixId}`;
+
+ window.open('https://wa.me/5515935004144?text='+encodeURIComponent(msg),'_blank');
 }
 
 function chooseFreePlan(){alert('Você já está utilizando o plano Grátis.');}
@@ -1387,10 +1389,11 @@ async function loadAdminRequests(){
     <div class="row between">
      <div>
       <b>${escapeHtml(r.clientName||'Cliente')}</b> • <span class="pill blue">${escapeHtml(r.plan||'PRO')}</span>
-      <div class="muted">E-mail: ${escapeHtml(r.email||'')} • PIX Ref: ${escapeHtml(r.pixRef||'—')}</div>
+      <div class="muted">E-mail: ${escapeHtml(r.email||'')} • ID PIX: ${escapeHtml(r.pixPaymentId||r.pixRef||'—')}</div>
      </div>
      <span class="pill ${r.status==='liberado'?'':'amber'}">${escapeHtml(r.status||'pendente')}</span>
     </div>
+    ${r.receiptPhoto?`<div style="margin-top:8px"><img src="${r.receiptPhoto}" alt="Comprovante" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;border:1px solid var(--line);background:#fff"></div>`:''}
     ${r.uid?`<div class="actions" style="margin-top:8px">
      <button class="btn emerald small" onclick="adminSetPlan('${r.uid}','pro','${r.id}')">Liberar PRO Mensal</button>
      <button class="btn purple small" onclick="adminSetPlan('${r.uid}','pro_annual','${r.id}')">Liberar PRO Anual</button>
@@ -1462,6 +1465,7 @@ if(auth){
   if(authFlowInProgress)return;
   if(!user){
    cloudReady=false;isAdmin=false;lastLoadedUid='';
+   sessionStorage.removeItem('appnex_admin_session');
    document.body.classList.remove('admin-only-mode');
    $('authGate').style.display='flex';$('mainApp').style.display='none';
    return;
@@ -1801,14 +1805,20 @@ function finishQuiz(){if(!quiz)return;clearInterval(quizTimer);let finishedQuiz=
 function renderPlans(){updatePlanLabels();applyPlanConfigToUI();const seats=$('schoolSeats');if(seats){const n=Math.max(1,Number(seats.value)||1);$('schoolTotal').textContent='Total: '+money(49.90*n)+'/mês';}}
 function renderAll(){profileForm();renderHome();renderAgenda();renderStudents();renderFinance();renderReviews();renderPlans();}
 
-setAuthMode('login');
+setAuthMode(adminModeLogin?'admin':'login');
 if(isPublicView){
  startPublicProfile().then(found=>{if(!found)startStudentPortal();});
 }else{
  renderAll();
 }
 document.addEventListener('input',e=>{if(e.target && e.target.id==='schoolSeats')renderPlans();});
-document.addEventListener('click',e=>{if(e.target && e.target.closest('[data-screen="admin"]') && isAdmin){loadAdminUsers();loadAdminRequests();}});
+document.addEventListener('click',e=>{
+ if(isAdmin && $('mainApp').style.display==='block'){
+  const activeScreen=document.querySelector('.screen.active');
+  if(!activeScreen || activeScreen.id!=='admin') go('admin');
+ }
+ if(e.target && e.target.closest('[data-screen="admin"]') && isAdmin){loadAdminUsers();loadAdminRequests();}
+});
 </script>
 </body>
 </html>
