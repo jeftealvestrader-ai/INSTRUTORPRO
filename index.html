@@ -26,6 +26,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:88px;-webkit-tap-highlight-color:transparent}
+body.admin-only-mode{padding-bottom:24px}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .app{max-width:760px;margin:auto;min-height:100vh}
@@ -81,6 +82,7 @@ button{cursor:pointer}
 .btn.green{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
 .btn.purple{background:linear-gradient(135deg,var(--purple),var(--purple-dark))}
 .btn.emerald{background:var(--green)}
+.btn.amber{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
 .btn.light{background:#e0f2fe;color:#0369a1}
 .btn.red{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
 .btn.outline{background:#fff;color:var(--navy);border:1px solid var(--line)}
@@ -366,7 +368,6 @@ button{cursor:pointer}
    <button class="linkbtn" id="forgotPassBtn" onclick="resetPassword()">Esqueci a senha</button>
   </div>
 
-  <!-- Opção extra visível apenas quando o cadeado do ADM é acionado -->
   <div id="adminSubLinks" class="hide" style="text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
    <button class="linkbtn" style="color:var(--purple-dark)" id="toggleAdminRegBtn" onclick="toggleAdminRegister()">Cadastrar nova conta ADM</button>
    <span style="color:var(--line);margin:0 8px">|</span>
@@ -425,13 +426,16 @@ button{cursor:pointer}
 
 <!-- APLICATIVO PRINCIPAL -->
 <div class="app" id="mainApp" style="display:none">
-<header class="top">
+<header class="top" id="appTopHeader">
  <div class="topline">
-  <div class="brand">APPNEX • MEU INSTRUTOR PRO</div>
-  <button class="menu-trigger" onclick="toggleTopMenu()" aria-label="Abrir menu">☰ Menu</button>
+  <div class="brand" id="appHeaderBrand">APPNEX • MEU INSTRUTOR PRO</div>
+  <div class="row" style="gap:8px">
+   <button class="btn red small hide" id="adminExitBtn" onclick="signOutApp()">🚪 Sair</button>
+   <button class="menu-trigger" id="appMenuTrigger" onclick="toggleTopMenu()" aria-label="Abrir menu">☰ Menu</button>
+  </div>
  </div>
- <h1>Meu Instrutor Pro</h1>
- <p>Seu trabalho organizado. Seu aluno evoluindo.</p>
+ <h1 id="appHeaderTitle">Meu Instrutor Pro</h1>
+ <p id="appHeaderSubtitle">Seu trabalho organizado. Seu aluno evoluindo.</p>
 </header>
 
 <main class="content">
@@ -574,7 +578,8 @@ button{cursor:pointer}
  </div>
  <div class="card">
   <div class="row between"><div><strong>Seu plano atual</strong><div class="muted" id="currentPlanLabel">Grátis</div></div><span class="pill" id="currentPlanStatus">Ativo</span></div>
-  <p class="muted" id="planInfoText" style="margin-bottom:0">Você está usando o plano gratuito.</p>
+  <p class="muted" id="planInfoText" style="margin-bottom:4px">Você está usando o plano gratuito.</p>
+  <div class="muted" id="planPixRefDisplay" style="font-weight:700;color:var(--primary-dark)"></div>
  </div>
  <div class="plan-grid">
   <div class="plan-card">
@@ -586,37 +591,72 @@ button{cursor:pointer}
    <span class="pill blue">MAIS ESCOLHIDO</span><h3>PRO Mensal</h3><div class="plan-price">R$ 39,90 <small style="font-size:13px">/mês</small></div>
    <ul><li>7 dias grátis para experimentar</li><li>Alunos e aulas ilimitados</li><li>Vitrine pública + Link do aluno</li><li>Simulado completo de 30 questões</li></ul>
    <button class="btn green" style="width:100%" onclick="requestPlan('pro_trial')">Testar 7 dias grátis</button>
-   <a class="btn outline" style="text-decoration:none;width:100%;margin-top:8px" href="https://mpago.la/2G4irgV" target="_blank" rel="noopener">Assinar R$ 39,90/mês</a>
+   <a class="btn outline" id="linkPlanMonthly" style="text-decoration:none;width:100%;margin-top:8px" href="https://mpago.la/2G4irgV" target="_blank" rel="noopener">Pagar / PIX R$ 39,90/mês</a>
   </div>
   <div class="plan-card">
    <span class="pill purple">ECONOMIA ANUAL</span><h3>PRO Anual</h3><div class="plan-price">R$ 390,00 <small style="font-size:13px">/ano</small></div>
    <ul><li>12 meses de acesso PRO</li><li>2 meses de economia</li><li>Prioridade no suporte APPNEX</li></ul>
-   <a class="btn purple" style="text-decoration:none;width:100%" href="https://mpago.la/2EKH89y" target="_blank" rel="noopener">Assinar R$ 390,00/ano</a>
+   <a class="btn purple" id="linkPlanAnnual" style="text-decoration:none;width:100%" href="https://mpago.la/2EKH89y" target="_blank" rel="noopener">Pagar / PIX R$ 390,00/ano</a>
   </div>
   <div class="plan-card">
    <span class="pill amber">AUTOESCOLAS</span><h3>Multi-Instrutor</h3><div class="plan-price">R$ 49,90 <small style="font-size:13px">/instrutor</small></div>
    <ul><li>Gestão por instrutor</li><li>Ideal para equipes e CFCs</li></ul>
    <div class="field"><label>Quantidade de instrutores</label><input type="number" id="schoolSeats" min="1" value="1"></div>
    <div class="muted" id="schoolTotal" style="margin-bottom:8px;font-weight:700">Total: R$ 49,90/mês</div>
-   <a class="btn" style="text-decoration:none;width:100%" href="https://mpago.la/1ckSkY2" target="_blank" rel="noopener">Contratar plano</a>
+   <a class="btn" id="linkPlanSchool" style="text-decoration:none;width:100%" href="https://mpago.la/1ckSkY2" target="_blank" rel="noopener">Pagar / PIX Autoescola</a>
   </div>
  </div>
- <div class="card" style="margin-top:12px">
-  <strong>Status da solicitação</strong>
-  <div id="planRequestStatus" class="muted" style="margin-top:4px">Nenhuma solicitação pendente. Após o pagamento no Mercado Pago, envie o comprovante na Central de Suporte para liberação imediata.</div>
+
+ <div class="card" style="margin-top:14px;border-left:4px solid var(--green)">
+  <strong>🧾 Comprovante de Pagamento PIX</strong>
+  <p class="muted">Após fazer o pagamento do PIX, envie seu comprovante com seus dados (nome, e-mail, plano escolhido e referência PIX — sem necessidade de senha) para agilizar a liberação.</p>
+  <div class="field">
+   <label>Plano que deseja ativar</label>
+   <select id="proofPlanSelect">
+    <option value="PRO Mensal (R$ 39,90/mês)">PRO Mensal — R$ 39,90/mês</option>
+    <option value="PRO Anual (R$ 390,00/ano)">PRO Anual — R$ 390,00/ano</option>
+    <option value="AutoEscola (R$ 49,90/instrutor)">AutoEscola — R$ 49,90/instrutor</option>
+   </select>
+  </div>
+  <div class="field">
+   <label>Observação ou código/ID do PIX (opcional)</label>
+   <input id="proofPixRef" placeholder="Ex.: Pago via PIX hoje às 08:15">
+  </div>
+  <button class="btn emerald" style="width:100%" onclick="openReceiptModal()">📤 Enviar comprovante</button>
+  <div id="planRequestStatus" class="muted" style="margin-top:10px;font-weight:700"></div>
  </div>
 </section>
 
 <!-- PAINEL ADMINISTRATIVO -->
 <section class="screen" id="admin">
  <div class="section-title">Painel Administrativo APPNEX</div>
- <div class="notice">Gerencie os instrutores cadastrados e libere planos PRO imediatamente após o pagamento.</div>
+ <div class="notice">Gerencie os links PIX dos planos, bloqueie/desbloqueie contas e libere planos após receber o comprovante.</div>
+
  <div class="grid">
   <div class="card stat"><span>👥</span><strong id="adminUsersCount">—</strong><small>Contas cadastradas</small></div>
-  <div class="card stat"><span>⭐</span><strong id="adminProCount">—</strong><small>Contas PRO</small></div>
+  <div class="card stat"><span>⭐</span><strong id="adminProCount">—</strong><small>Contas PRO ativas</small></div>
  </div>
+
+ <!-- Editar e colocar links de PIX nos planos -->
  <div class="card">
-  <div class="row between"><strong>Instrutores e Planos</strong><button class="btn light small" onclick="loadAdminUsers()">Atualizar lista</button></div>
+  <strong>🔗 Links de Pagamento / PIX dos Planos</strong>
+  <p class="muted">Configure os links ou chaves/páginas PIX exibidos na tela de Planos.</p>
+  <div class="field"><label>Link PIX / Checkout — PRO Mensal (R$ 39,90)</label><input id="cfgLinkMonthly" placeholder="https://..."></div>
+  <div class="field"><label>Link PIX / Checkout — PRO Anual (R$ 390,00)</label><input id="cfgLinkAnnual" placeholder="https://..."></div>
+  <div class="field"><label>Link PIX / Checkout — AutoEscola (R$ 49,90)</label><input id="cfgLinkSchool" placeholder="https://..."></div>
+  <div class="field"><label>Chave PIX de recebimento (exibida nos planos/comprovantes)</label><input id="cfgPixKey" placeholder="Sua chave PIX oficial APPNEX"></div>
+  <button class="btn purple" style="width:100%" onclick="saveAdminPlanLinks()">💾 Salvar links e PIX dos planos</button>
+ </div>
+
+ <!-- Solicitações / Comprovantes -->
+ <div class="card">
+  <div class="row between"><strong>🧾 Comprovantes e Solicitações</strong><button class="btn light small" onclick="loadAdminRequests()">Atualizar</button></div>
+  <div id="adminRequestsList" class="muted" style="margin-top:10px">Nenhuma solicitação carregada.</div>
+ </div>
+
+ <!-- Contas Cadastradas + Bloquear/Desbloquear + Confirmar/Liberar Plano -->
+ <div class="card">
+  <div class="row between"><strong>👤 Contas Cadastradas</strong><button class="btn light small" onclick="loadAdminUsers()">Atualizar lista</button></div>
   <div id="adminUsersList" class="muted" style="margin-top:10px">Carregando contas...</div>
  </div>
 </section>
@@ -633,7 +673,7 @@ button{cursor:pointer}
     <div class="stars" id="ratingStars">☆☆☆☆☆</div>
    </div>
   </div>
-  <div class="field"><label>Foto do instrutor</label><input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(this)"></div>
+  <div class="field"><label>Foto do instrutor (ajuste automático)</label><input type="file" id="photoInput" accept="image/*" onchange="loadPhoto(this)"></div>
 
   <div class="showcase-cat">
    <div class="showcase-cat-title">1. Dados Profissionais</div>
@@ -659,7 +699,7 @@ button{cursor:pointer}
    <div class="formgrid">
     <div class="field"><label>Tipo principal</label><select id="pVehicleType"><option value="Carro">Carro</option><option value="Moto">Moto</option><option value="Carro e Moto">Carro e Moto</option></select></div>
     <div class="field"><label>Modelo do veículo</label><input id="pCar" placeholder="Ex.: Onix 2023 / CG 160"></div>
-    <div class="field full"><label>Foto do veículo</label><input type="file" id="vehiclePhotoInput" accept="image/*" onchange="loadVehiclePhoto(this)"><div id="vehiclePhotoPreview" class="muted" style="margin-top:8px"></div></div>
+    <div class="field full"><label>Foto do veículo (ajuste automático)</label><input type="file" id="vehiclePhotoInput" accept="image/*" onchange="loadVehiclePhoto(this)"><div id="vehiclePhotoPreview" class="muted" style="margin-top:8px"></div></div>
    </div>
   </div>
 
@@ -696,7 +736,7 @@ button{cursor:pointer}
 </main>
 
 <!-- BARRA INFERIOR -->
-<nav class="bottom">
+<nav class="bottom" id="bottomNav">
  <button class="nav active" data-screen="home" onclick="go('home')"><b>🏠</b>Início</button>
  <button class="nav" data-screen="agenda" onclick="go('agenda')"><b>🗓️</b>Agenda</button>
  <button class="nav" data-screen="alunos" onclick="go('alunos')"><b>🎓</b>Alunos</button>
@@ -735,9 +775,15 @@ const firebaseConfig = {
  appId: "1:706659921946:web:2c2065bbf8960b8ea0e1a3",
  measurementId: "G-FYCJ5NCR93"
 };
-let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active'}, cloudReady=false, isAdmin=false, adminModeLogin=false, authMode='login', saveTimer=null;
+let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active',blocked:false}, cloudReady=false, isAdmin=false, adminModeLogin=false, authMode='login', saveTimer=null;
 let pendingRegistration=null;
 let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
+let planConfig={
+ monthlyUrl:'https://mpago.la/2G4irgV',
+ annualUrl:'https://mpago.la/2EKH89y',
+ schoolUrl:'https://mpago.la/1ckSkY2',
+ pixKey:'contato@appnex.app.br'
+};
 
 try {
  if(window.firebase){
@@ -759,6 +805,33 @@ if(isPublicView){
  $('mainApp').style.display='none';
 }
 
+/* Compressão Automática de Imagem para evitar erro de limite */
+function compressImageFile(file, maxWidth=800, quality=0.72){
+ return new Promise((resolve, reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Falha ao ler o arquivo de imagem.'));
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));
+   img.onload=()=>{
+    let w=img.width, h=img.height;
+    if(w>maxWidth){
+     h=Math.round((h*maxWidth)/w);
+     w=maxWidth;
+    }
+    const canvas=document.createElement('canvas');
+    canvas.width=w;
+    canvas.height=h;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(img,0,0,w,h);
+    resolve(canvas.toDataURL('image/jpeg', quality));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+
 /* Mostrar / Ocultar Senha (Olhinho) */
 function togglePassVisibility(inputId, btnId){
  const inp=$(inputId), btn=$(btnId);
@@ -774,6 +847,7 @@ function togglePassVisibility(inputId, btnId){
 
 /* Menu Flutuante Superior */
 function toggleTopMenu(force){
+ if(isAdmin) return;
  const menu=$('floatingMenu'), back=$('menuBackdrop');
  const show=typeof force==='boolean'?force:!menu.classList.contains('show');
  menu.classList.toggle('show',show);
@@ -861,7 +935,6 @@ function persist(){
   saveTimer=setTimeout(async()=>{
    try{
     const payload=JSON.parse(JSON.stringify(db));
-    if(payload.profile && payload.profile.photo && payload.profile.photo.length>300000) payload.profile.photo='';
     await cloud.collection('users').doc(currentUser.uid).collection('appData').doc('main').set({payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     const meta={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
     if(db.profile.name) meta.displayName=db.profile.name;
@@ -936,6 +1009,28 @@ function withAuthTimeout(promise,ms=15000,label='Firebase'){
  return Promise.race([Promise.resolve(promise),timeout]).finally(()=>clearTimeout(timer));
 }
 
+async function loadSharedPlanConfig(){
+ if(!cloud) return;
+ try{
+  const snap=await cloud.collection('appSettings').doc('plans').get();
+  if(snap.exists){
+   planConfig={...planConfig,...snap.data()};
+  }
+ }catch(_){}
+ applyPlanConfigToUI();
+}
+
+function applyPlanConfigToUI(){
+ if($('linkPlanMonthly')) $('linkPlanMonthly').href=planConfig.monthlyUrl||'https://mpago.la/2G4irgV';
+ if($('linkPlanAnnual')) $('linkPlanAnnual').href=planConfig.annualUrl||'https://mpago.la/2EKH89y';
+ if($('linkPlanSchool')) $('linkPlanSchool').href=planConfig.schoolUrl||'https://mpago.la/1ckSkY2';
+ if($('planPixRefDisplay')) $('planPixRefDisplay').textContent=planConfig.pixKey?('Chave PIX de referência: '+planConfig.pixKey):'';
+ if($('cfgLinkMonthly')) $('cfgLinkMonthly').value=planConfig.monthlyUrl||'';
+ if($('cfgLinkAnnual')) $('cfgLinkAnnual').value=planConfig.annualUrl||'';
+ if($('cfgLinkSchool')) $('cfgLinkSchool').value=planConfig.schoolUrl||'';
+ if($('cfgPixKey')) $('cfgPixKey').value=planConfig.pixKey||'';
+}
+
 async function finishAuthenticatedSession(user, forceAdmin=false){
  if(!user || !cloud) throw new Error('Conexão com o Firestore indisponível.');
  if(lastLoadedUid===user.uid && $('mainApp').style.display==='block') return;
@@ -951,6 +1046,12 @@ async function finishAuthenticatedSession(user, forceAdmin=false){
 
   const snap=await withAuthTimeout(cloud.collection('users').doc(user.uid).get(),15000,'verificar perfil');
   const uData=snap.exists?snap.data():{};
+
+  if(uData.blocked===true && !forceAdmin && !tokenAdmin && uData.role!=='admin'){
+   await auth.signOut();
+   throw new Error('Sua conta está bloqueada. Entre em contato com o suporte APPNEX.');
+  }
+
   isAdmin=(forceAdmin || tokenAdmin || uData.role==='admin' || uData.isAdmin===true);
 
   if(adminModeLogin && !isAdmin){
@@ -960,13 +1061,16 @@ async function finishAuthenticatedSession(user, forceAdmin=false){
 
   showAuthMessage('Carregando seus dados...');
   await withAuthTimeout(loadCloudData(),15000,'ler dados no Firestore');
+  await loadSharedPlanConfig();
   lastLoadedUid=user.uid;
   showApp();
   if(isAdmin){
    go('admin');
    loadAdminUsers();
+   loadAdminRequests();
+  }else{
+   loadPortalReviews();
   }
-  loadPortalReviews();
  })();
 
  try{await authSessionPromise;}
@@ -982,7 +1086,6 @@ async function handleAuth(){
 
  const modeAtStart=authMode;
 
- // Criação de conta (normal ou ADM): valida senha + confirmar senha e abre os Termos
  if(modeAtStart==='register' || modeAtStart==='admin_register'){
   const name=$('authName').value.trim();
   const confirmPass=$('authConfirmPassword').value;
@@ -1000,7 +1103,6 @@ async function handleAuth(){
   return;
  }
 
- // Login normal ou login ADM
  const btn=$('authMainBtn');
  authFlowInProgress=true;btn.disabled=true;btn.textContent='Conectando...';
  showAuthMessage('Conectando ao servidor...');
@@ -1047,6 +1149,7 @@ async function acceptTermsAndCreateAccount(){
    displayName:reg.name,
    plan:reg.isAdminAccount?'pro_annual':'free',
    planStatus:'active',
+   blocked:false,
    accountType:reg.isAdminAccount?'admin':'instructor',
    role:reg.isAdminAccount?'admin':'instructor',
    isAdmin:reg.isAdminAccount,
@@ -1059,7 +1162,6 @@ async function acceptTermsAndCreateAccount(){
   showAuthMessage('Salvando perfil da conta...');
   await withAuthTimeout(cloud.collection('users').doc(user.uid).set(userDoc),20000,'salvar perfil');
 
-  // Limpa campos sensíveis após criar
   $('authPassword').value='';
   $('authConfirmPassword').value='';
   pendingRegistration=null;
@@ -1107,16 +1209,21 @@ async function resetPassword(){
   showAuthMessage('Erro ao enviar redefinição: '+firebaseError(e));
  }
 }
-async function signOutApp(){toggleTopMenu(false);if(auth)await auth.signOut();location.reload();}
+async function signOutApp(){
+ toggleTopMenu(false);
+ document.body.classList.remove('admin-only-mode');
+ if(auth)await auth.signOut();
+ location.reload();
+}
 
 function ensureDbShape(data){data=data||{};data.profile=data.profile||{};data.students=data.students||[];data.lessons=data.lessons||[];data.payments=data.payments||[];data.reviews=data.reviews||[];return data;}
 async function loadCloudData(){
  cloudReady=false;
  const ref=cloud.collection('users').doc(currentUser.uid);
  const snap=await ref.get();
- accountData=snap.exists?snap.data():{plan:'free',planStatus:'active'};
+ accountData=snap.exists?snap.data():{plan:'free',planStatus:'active',blocked:false};
  if(!snap.exists){
-  await ref.set({email:currentUser.email||'',plan:'free',planStatus:'active',accountType:'instructor',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await ref.set({email:currentUser.email||'',plan:'free',planStatus:'active',blocked:false,accountType:'instructor',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
  }
  const appSnap=await ref.collection('appData').doc('main').get();
  if(appSnap.exists && appSnap.data().payload){
@@ -1139,59 +1246,213 @@ function updatePlanLabels(){
  if($('currentPlanStatus'))$('currentPlanStatus').textContent=accountData.planStatus==='active'?'Ativo':(accountData.planStatus||'Em análise');
  if($('planInfoText'))$('planInfoText').textContent=plan==='free'?'Seu plano gratuito inclui até 5 alunos, 10 aulas/mês e 5 questões diárias.':'Seu plano está ativo na sua conta.';
 }
+
+function applyAdminOnlyView(){
+ document.body.classList.toggle('admin-only-mode', isAdmin);
+ $('bottomNav').classList.toggle('hide', isAdmin);
+ $('appMenuTrigger').classList.toggle('hide', isAdmin);
+ $('adminExitBtn').classList.toggle('hide', !isAdmin);
+ $('adminShortcut').classList.toggle('hide', true);
+ if($('adminPlanButton')) $('adminPlanButton').style.display='none';
+
+ if(isAdmin){
+  $('appHeaderBrand').textContent='APPNEX • ACESSO ADMINISTRATIVO';
+  $('appHeaderTitle').textContent='Painel do ADM';
+  $('appHeaderSubtitle').textContent='Gestão de contas, planos e comprovantes PIX';
+ }else{
+  $('appHeaderBrand').textContent='APPNEX • MEU INSTRUTOR PRO';
+  $('appHeaderTitle').textContent='Meu Instrutor Pro';
+  $('appHeaderSubtitle').textContent='Seu trabalho organizado. Seu aluno evoluindo.';
+ }
+}
+
 function showApp(){
  $('authGate').style.display='none';
  $('termsGate').classList.remove('show');
  $('mainApp').style.display='block';
- $('adminShortcut').classList.toggle('hide',!isAdmin);
- if($('adminPlanButton'))$('adminPlanButton').style.display=isAdmin?'inline-flex':'none';
+ applyAdminOnlyView();
  updatePlanLabels();
  renderAll();
 }
 
+/* Planos e Comprovante PIX (sem senha) */
 async function requestPlan(plan){
  if(!currentUser){alert('Entre na sua conta primeiro.');return;}
  let seats=plan==='school'?Math.max(1,Number($('schoolSeats').value)||1):1;
  try{
-  await cloud.collection('planRequests').doc(currentUser.uid).set({uid:currentUser.uid,email:currentUser.email||'',requestedPlan:plan,seats,monthlyValue:plan==='school'?49.90*seats:plan==='pro_trial'?39.90:390,period:plan==='pro_annual'?'year':'month',status:'pending',requestedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  $('planRequestStatus').textContent='Solicitação enviada com sucesso! Fale com a Central de Suporte se desejar liberação rápida.';
+  await cloud.collection('planRequests').doc(currentUser.uid).set({
+   uid:currentUser.uid,
+   clientName:db.profile.name||currentUser.displayName||'Instrutor',
+   email:currentUser.email||'',
+   requestedPlan:plan,
+   seats,
+   monthlyValue:plan==='school'?49.90*seats:plan==='pro_trial'?39.90:390,
+   period:plan==='pro_annual'?'year':'month',
+   status:'pending',
+   requestedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  $('planRequestStatus').textContent='Solicitação registrada! Após pagar via PIX, toque em "Enviar comprovante".';
   alert('Solicitação registrada!');
  }catch(e){alert('Erro ao solicitar plano: '+firebaseError(e));}
 }
+
+function openReceiptModal(){
+ if(!currentUser){alert('Entre na sua conta primeiro.');return;}
+ const clientName=db.profile.name||currentUser.displayName||'Não informado';
+ const clientEmail=currentUser.email||'Não informado';
+ const planChoice=$('proofPlanSelect')?.value||'PRO Mensal';
+ const pixRef=$('proofPixRef')?.value.trim()||'Não informado';
+ const pixDest=planConfig.pixKey||db.profile.pix||'contato@appnex.app.br';
+
+ const summary=`*COMPROVANTE DE PAGAMENTO PIX - MEU INSTRUTOR PRO*\n`+
+  `👤 Nome: ${clientName}\n`+
+  `✉️ E-mail: ${clientEmail}\n`+
+  `⭐ Plano: ${planChoice}\n`+
+  `🔑 PIX Destino/Ref: ${pixDest}\n`+
+  `📝 Detalhe/ID PIX: ${pixRef}\n`+
+  `🆔 ID Conta: ${currentUser.uid}`;
+
+ modal('📤 Enviar Comprovante PIX',`
+  <div class="showcase-cat" style="margin-top:0">
+   <div class="showcase-cat-title">Dados que serão enviados (sem senha)</div>
+   <div style="font-size:13px;line-height:1.75;color:var(--navy)">
+    <b>Nome:</b> ${escapeHtml(clientName)}<br>
+    <b>E-mail:</b> ${escapeHtml(clientEmail)}<br>
+    <b>Plano escolhido:</b> ${escapeHtml(planChoice)}<br>
+    <b>Chave/Ref. PIX:</b> ${escapeHtml(pixDest)}<br>
+    <b>Observação/ID:</b> ${escapeHtml(pixRef)}
+   </div>
+  </div>
+  <div class="actions" style="margin-top:14px">
+   <button class="btn emerald" onclick="submitReceipt('whatsapp', \`${encodeURIComponent(summary)}\`, '${escapeHtml(planChoice)}', '${escapeHtml(pixRef)}')">Enviar via WhatsApp</button>
+   <button class="btn light" onclick="submitReceipt('email', \`${encodeURIComponent(summary)}\`, '${escapeHtml(planChoice)}', '${escapeHtml(pixRef)}')">Enviar via E-mail</button>
+  </div>
+ `);
+}
+
+async function submitReceipt(channel, encodedMsg, planChoice, pixRef){
+ const msg=decodeURIComponent(encodedMsg);
+ try{
+  if(cloud && currentUser){
+   await cloud.collection('paymentReceipts').add({
+    uid:currentUser.uid,
+    clientName:db.profile.name||currentUser.displayName||'Não informado',
+    email:currentUser.email||'',
+    plan:planChoice,
+    pixKey:planConfig.pixKey||'',
+    pixRef,
+    channel,
+    status:'aguardando_liberacao',
+    createdAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }
+  $('planRequestStatus').textContent='✅ Comprovante enviado para o plano: '+planChoice+'. Aguarde a confirmação do administrador.';
+ }catch(e){console.warn(e);}
+
+ closeModal();
+ if(channel==='whatsapp'){
+  window.open('https://wa.me/5515935004144?text='+encodeURIComponent(msg),'_blank');
+ }else{
+  location.href='mailto:contato@appnex.app.br?subject='+encodeURIComponent('Comprovante PIX - '+planChoice)+'&body='+encodeURIComponent(msg);
+ }
+}
+
 function chooseFreePlan(){alert('Você já está utilizando o plano Grátis.');}
 
-/* Painel Administrativo com Liberação Rápida de Planos */
+/* Painel Administrativo: Links PIX, Bloquear/Desbloquear e Liberar Plano */
+async function saveAdminPlanLinks(){
+ if(!isAdmin||!cloud) return;
+ planConfig={
+  monthlyUrl:($('cfgLinkMonthly')?.value||'').trim()||'https://mpago.la/2G4irgV',
+  annualUrl:($('cfgLinkAnnual')?.value||'').trim()||'https://mpago.la/2EKH89y',
+  schoolUrl:($('cfgLinkSchool')?.value||'').trim()||'https://mpago.la/1ckSkY2',
+  pixKey:($('cfgPixKey')?.value||'').trim()
+ };
+ try{
+  await cloud.collection('appSettings').doc('plans').set({...planConfig,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  applyPlanConfigToUI();
+  alert('Links e chave PIX dos planos salvos com sucesso!');
+ }catch(e){
+  alert('Erro ao salvar links dos planos: '+firebaseError(e));
+ }
+}
+
+async function loadAdminRequests(){
+ if(!isAdmin||!cloud) return;
+ try{
+  const snap=await cloud.collection('paymentReceipts').orderBy('createdAt','desc').limit(30).get().catch(()=>cloud.collection('paymentReceipts').limit(30).get());
+  const items=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('adminRequestsList').innerHTML=items.length?items.map(r=>`
+   <div class="item">
+    <div class="row between">
+     <div>
+      <b>${escapeHtml(r.clientName||'Cliente')}</b> • <span class="pill blue">${escapeHtml(r.plan||'PRO')}</span>
+      <div class="muted">E-mail: ${escapeHtml(r.email||'')} • PIX Ref: ${escapeHtml(r.pixRef||'—')}</div>
+     </div>
+     <span class="pill ${r.status==='liberado'?'':'amber'}">${escapeHtml(r.status||'pendente')}</span>
+    </div>
+    ${r.uid?`<div class="actions" style="margin-top:8px">
+     <button class="btn emerald small" onclick="adminSetPlan('${r.uid}','pro','${r.id}')">Liberar PRO Mensal</button>
+     <button class="btn purple small" onclick="adminSetPlan('${r.uid}','pro_annual','${r.id}')">Liberar PRO Anual</button>
+    </div>`:''}
+   </div>`).join(''):'<div class="empty">Nenhum comprovante registrado no momento.</div>';
+ }catch(e){
+  $('adminRequestsList').textContent='Erro ao carregar comprovantes: '+firebaseError(e);
+ }
+}
+
 async function loadAdminUsers(){
  if(!isAdmin)return;
  try{
   const snap=await cloud.collection('users').limit(100).get();
   let users=snap.docs.map(d=>({id:d.id,...d.data()}));
   $('adminUsersCount').textContent=users.length;
-  $('adminProCount').textContent=users.filter(u=>['pro','pro_annual','school'].includes(u.plan)).length;
-  $('adminUsersList').innerHTML=users.length?users.map(u=>`
+  $('adminProCount').textContent=users.filter(u=>!u.blocked && ['pro','pro_annual','school'].includes(u.plan)).length;
+  $('adminUsersList').innerHTML=users.length?users.map(u=>{
+   const isBlocked=u.blocked===true;
+   return `
    <div class="item">
     <div class="row between">
      <div>
       <b>${escapeHtml(u.displayName||u.email||u.id)}</b>
       <div class="muted">${escapeHtml(u.email||'')}</div>
      </div>
-     <span class="pill ${u.plan&&u.plan!=='free'?'':'blue'}">${escapeHtml((u.plan||'free').toUpperCase())}</span>
+     <div>
+      <span class="pill ${u.plan&&u.plan!=='free'?'':'blue'}">${escapeHtml((u.plan||'free').toUpperCase())}</span>
+      ${isBlocked?'<span class="pill red">BLOQUEADO</span>':''}
+     </div>
     </div>
     <div class="actions" style="margin-top:8px">
+     <button class="btn emerald small" onclick="adminSetPlan('${u.id}','pro')">✅ Liberar PRO</button>
+     <button class="btn purple small" onclick="adminSetPlan('${u.id}','pro_annual')">⭐ Anual</button>
      <button class="btn light small" onclick="adminSetPlan('${u.id}','free')">Grátis</button>
-     <button class="btn green small" onclick="adminSetPlan('${u.id}','pro')">PRO Mensal</button>
-     <button class="btn purple small" onclick="adminSetPlan('${u.id}','pro_annual')">PRO Anual</button>
+     <button class="btn ${isBlocked?'green':'red'} small" onclick="adminToggleBlock('${u.id}',${!isBlocked})">${isBlocked?'🔓 Desbloquear':'🔒 Bloquear'}</button>
     </div>
-   </div>`).join(''):'Nenhuma conta cadastrada.';
+   </div>`;
+  }).join(''):'Nenhuma conta cadastrada.';
  }catch(e){$('adminUsersList').textContent='Erro ao carregar: '+firebaseError(e);}
 }
-async function adminSetPlan(uid,plan){
+
+async function adminSetPlan(uid,plan,receiptId=''){
  if(!isAdmin)return;
  try{
   await cloud.collection('users').doc(uid).set({plan,planStatus:'active',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  if(receiptId){
+   await cloud.collection('paymentReceipts').doc(receiptId).set({status:'liberado',liberadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   loadAdminRequests();
+  }
   alert('Plano atualizado para '+plan.toUpperCase()+'!');
   loadAdminUsers();
  }catch(e){alert('Erro ao atualizar plano: '+firebaseError(e));}
+}
+
+async function adminToggleBlock(uid, blockState){
+ if(!isAdmin)return;
+ try{
+  await cloud.collection('users').doc(uid).set({blocked:blockState,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  alert(blockState?'Usuário bloqueado com sucesso!':'Usuário desbloqueado com sucesso!');
+  loadAdminUsers();
+ }catch(e){alert('Erro ao alterar bloqueio: '+firebaseError(e));}
 }
 
 if(auth){
@@ -1201,6 +1462,7 @@ if(auth){
   if(authFlowInProgress)return;
   if(!user){
    cloudReady=false;isAdmin=false;lastLoadedUid='';
+   document.body.classList.remove('admin-only-mode');
    $('authGate').style.display='flex';$('mainApp').style.display='none';
    return;
   }
@@ -1216,6 +1478,7 @@ if(auth){
 
 function go(id){
  if(id==='admin'&&!isAdmin){alert('Acesso restrito.');return;}
+ if(isAdmin && id!=='admin') id='admin';
  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
  $(id).classList.add('active');
  document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.screen===id));
@@ -1261,15 +1524,32 @@ function saveProfile(){
  persist();renderAll();
  alert('Perfil salvo! Toque em "Publicar e compartilhar vitrine" para atualizar seu link público.');
 }
-function loadPhoto(input){let f=input.files[0];if(!f)return;if(f.size>500000){alert('Escolha uma foto de até 500 KB.');input.value='';return}let r=new FileReader();r.onload=()=>{photoData=r.result;$('profilePhoto').innerHTML='<img src="'+photoData+'">'};r.readAsDataURL(f)}
-function loadVehiclePhoto(input){let f=input.files[0];if(!f)return;if(f.size>350000){alert('A foto do veículo deve ter até 350 KB.');input.value='';return}let r=new FileReader();r.onload=()=>{vehiclePhotoData=r.result;$('vehiclePhotoPreview').innerHTML='<img src="'+vehiclePhotoData+'" alt="Foto do veículo" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px">'};r.readAsDataURL(f)}
+
+async function loadPhoto(input){
+ let f=input.files[0];if(!f)return;
+ try{
+  photoData=await compressImageFile(f, 700, 0.72);
+  $('profilePhoto').innerHTML='<img src="'+photoData+'">';
+ }catch(e){
+  alert(e.message||'Não foi possível carregar a foto.');
+ }
+}
+async function loadVehiclePhoto(input){
+ let f=input.files[0];if(!f)return;
+ try{
+  vehiclePhotoData=await compressImageFile(f, 800, 0.72);
+  $('vehiclePhotoPreview').innerHTML='<img src="'+vehiclePhotoData+'" alt="Foto do veículo" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px">';
+ }catch(e){
+  alert(e.message||'Não foi possível carregar a foto do veículo.');
+ }
+}
 function openWhatsApp(){let p=db.profile;if(!p.phone){alert('Cadastre seu WhatsApp no perfil.');return}window.open('https://wa.me/'+p.phone+'?text='+encodeURIComponent('Olá! Encontrei seu perfil no Meu Instrutor Pro.'),'_blank')}
 
 async function shareProfile(){
  if(!currentUser||!cloud){alert('Conecte-se ao Firebase para publicar sua vitrine.');return}
  try{
   const p=db.profile;
-  const publicData={uid:currentUser.uid,name:p.name||'',category:p.category||'',city:p.city||'',phone:p.phone||'',email:p.email||'',instagram:p.instagram||'',facebook:p.facebook||'',price:p.price||0,carPrice:p.carPrice||0,motoPrice:p.motoPrice||0,vehicleType:p.vehicleType||'Carro',car:p.car||'',vehiclePhoto:(p.vehiclePhoto&&p.vehiclePhoto.length<500000)?p.vehiclePhoto:'',bio:p.bio||'',photo:(p.photo&&p.photo.length<300000)?p.photo:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const publicData={uid:currentUser.uid,name:p.name||'',category:p.category||'',city:p.city||'',phone:p.phone||'',email:p.email||'',instagram:p.instagram||'',facebook:p.facebook||'',price:p.price||0,carPrice:p.carPrice||0,motoPrice:p.motoPrice||0,vehicleType:p.vehicleType||'Carro',car:p.car||'',vehiclePhoto:p.vehiclePhoto||'',bio:p.bio||'',photo:p.photo||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await cloud.collection('instructorProfiles').doc(currentUser.uid).set(publicData);
   const url=portalBaseUrl()+'?perfil='+encodeURIComponent(currentUser.uid);
   const msg='Conheça minha vitrine de instrutor de trânsito: '+url;
@@ -1292,9 +1572,9 @@ function portalPayload(student){
    name:db.profile.name||'',category:db.profile.category||'',city:db.profile.city||'',phone:db.profile.phone||'',email:db.profile.email||'',instagram:db.profile.instagram||'',facebook:db.profile.facebook||'',
    price:db.profile.price||0,carPrice:db.profile.carPrice||0,motoPrice:db.profile.motoPrice||0,
    vehicleType:db.profile.vehicleType||'Carro',car:db.profile.car||'',
-   vehiclePhoto:(db.profile.vehiclePhoto&&db.profile.vehiclePhoto.length<350000)?db.profile.vehiclePhoto:'',
+   vehiclePhoto:db.profile.vehiclePhoto||'',
    bio:db.profile.bio||'',
-   photo:(db.profile.photo&&db.profile.photo.length<250000)?db.profile.photo:''
+   photo:db.profile.photo||''
   },
   lessons,
   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
@@ -1518,7 +1798,7 @@ const questions=[
 function startQuiz(){if(quizTimer)clearInterval(quizTimer);if(accountData.plan==='free'){const key='mip_free_quiz_'+currentUser.uid+'_'+today();const used=Number(localStorage.getItem(key)||0);if(used>=5){alert('Você atingiu o limite de 5 questões diárias no plano Grátis.');return;}quiz={i:0,answers:[],seconds:10*60,freeMode:true,limit:5,storageKey:key};}else quiz={i:0,answers:[],seconds:40*60,freeMode:false,limit:30};renderQuestion();quizTimer=setInterval(()=>{if(!quiz)return;quiz.seconds--;let el=$('quizClock');if(el)el.textContent=Math.floor(quiz.seconds/60)+':'+String(quiz.seconds%60).padStart(2,'0');if(quiz.seconds<=0)finishQuiz()},1000)}
 function renderQuestion(){let q=questions[quiz.i];$('quizArea').innerHTML=`<div class="notice">Questão ${quiz.i+1}/${quiz.limit||30} • Tempo: <b id="quizClock">${Math.floor(quiz.seconds/60)}:${String(quiz.seconds%60).padStart(2,'0')}</b></div><p class="question">${q[0]}</p>${q[1].map((o,i)=>`<button class="option ${quiz.answers[quiz.i]===i?'selected':''}" onclick="quiz.answers[quiz.i]=${i};renderQuestion()">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}<div class="actions"><button class="btn light" ${quiz.i===0?'disabled':''} onclick="quiz.i--;renderQuestion()">Anterior</button><button class="btn green" onclick="${quiz.i===(quiz.limit||30)-1?'finishQuiz()':'quiz.i++;renderQuestion()'}">${quiz.i===(quiz.limit||30)-1?'Finalizar':'Próxima'}</button></div>`}
 function finishQuiz(){if(!quiz)return;clearInterval(quizTimer);let finishedQuiz=quiz;let score=questions.slice(0,finishedQuiz.limit||30).reduce((a,q,i)=>a+(finishedQuiz.answers[i]===q[2]?1:0),0);if(finishedQuiz.freeMode){localStorage.setItem(finishedQuiz.storageKey,String(Number(localStorage.getItem(finishedQuiz.storageKey)||0)+(finishedQuiz.limit||5)));} $('quizArea').innerHTML=`<div class="notice"><h2 style="margin:0">${score}/${finishedQuiz.limit||30} • ${Math.round(score/(finishedQuiz.limit||30)*100)}%</h2>${score>=Math.ceil((finishedQuiz.limit||30)*0.7)?'Excelente desempenho!':'Revise os temas e tente novamente.'}</div><button class="btn green" onclick="startQuiz()">Refazer simulado</button>`;quiz=null}
-function renderPlans(){updatePlanLabels();const seats=$('schoolSeats');if(seats){const n=Math.max(1,Number(seats.value)||1);$('schoolTotal').textContent='Total: '+money(49.90*n)+'/mês';}}
+function renderPlans(){updatePlanLabels();applyPlanConfigToUI();const seats=$('schoolSeats');if(seats){const n=Math.max(1,Number(seats.value)||1);$('schoolTotal').textContent='Total: '+money(49.90*n)+'/mês';}}
 function renderAll(){profileForm();renderHome();renderAgenda();renderStudents();renderFinance();renderReviews();renderPlans();}
 
 setAuthMode('login');
@@ -1528,7 +1808,7 @@ if(isPublicView){
  renderAll();
 }
 document.addEventListener('input',e=>{if(e.target && e.target.id==='schoolSeats')renderPlans();});
-document.addEventListener('click',e=>{if(e.target && e.target.closest('[data-screen="admin"]') && isAdmin)loadAdminUsers();});
+document.addEventListener('click',e=>{if(e.target && e.target.closest('[data-screen="admin"]') && isAdmin){loadAdminUsers();loadAdminRequests();}});
 </script>
 </body>
 </html>
