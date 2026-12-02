@@ -77,6 +77,7 @@ button{cursor:pointer}
 /* Botões */
 .btn{border:0;border-radius:13px;padding:12px 16px;font-weight:750;background:var(--navy);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;transition:opacity .15s,transform .1s}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.65;cursor:not-allowed}
 .btn.green{background:linear-gradient(135deg,var(--primary),var(--primary-dark))}
 .btn.purple{background:linear-gradient(135deg,var(--purple),var(--purple-dark))}
 .btn.emerald{background:var(--green)}
@@ -93,6 +94,13 @@ button{cursor:pointer}
 .field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:12px;color:var(--text);outline:none;transition:border .15s,box-shadow .15s}
 .field textarea{min-height:80px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px rgba(0,158,227,.15)}
+
+/* Campo de Senha com Olhinho */
+.pass-wrap{position:relative;display:flex;align-items:center}
+.pass-wrap input{padding-right:44px}
+.eye-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;border-radius:8px;display:grid;place-items:center;font-size:16px;color:#475569}
+.eye-btn:active{background:#e2e8f0}
+
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .full{grid-column:1/-1}
 
@@ -158,7 +166,7 @@ button{cursor:pointer}
 /* Tela de Login + Cadeado Imperceptível (1%) no canto superior direito da área branca */
 .auth-gate{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#0f172a 0%,#1e1b4b 60%,#0c4a6e 100%);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
 .auth-card{position:relative;width:100%;max-width:430px;background:#fff;border-radius:26px;padding:25px;box-shadow:0 25px 70px rgba(0,0,0,.45)}
-#adminLock{position:absolute;right:12px;top:12px;z-index:10;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#0f172a;opacity:0.01;font-size:18px;display:grid;place-items:center}
+#adminLock{position:absolute;right:10px;top:10px;z-index:10;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#0f172a;opacity:0.01;font-size:18px;display:grid;place-items:center}
 .auth-brand{text-align:center;margin-bottom:18px}
 .auth-logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#e0f2fe,#eef2ff);display:grid;place-items:center;font-size:32px;margin:0 auto 10px}
 .auth-card h2{margin:0 0 5px;text-align:center;color:var(--navy);font-size:22px}
@@ -169,7 +177,7 @@ button{cursor:pointer}
 .linkbtn{border:0;background:transparent;color:var(--primary-dark);font-weight:750;padding:8px 0;font-size:12.5px}
 .auth-note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
 
-/* Tela Obrigatória de Aceite de Termos no Primeiro Acesso */
+/* Tela Obrigatória de Aceite de Termos no Primeiro Cadastro */
 .terms-gate{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.88);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px)}
 .terms-gate.show{display:flex}
 .terms-card{width:100%;max-width:500px;background:#fff;border-radius:24px;padding:22px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 25px 60px rgba(0,0,0,.45)}
@@ -324,9 +332,32 @@ button{cursor:pointer}
   <p class="sub" id="authSubtitle">Entre na sua conta para gerenciar sua agenda e alunos.</p>
 
   <div id="authFields">
-   <div class="field"><label>E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>
-   <div class="field"><label>Senha</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"></div>
-   <div class="field hide" id="authNameWrap"><label>Nome completo</label><input id="authName" autocomplete="name" placeholder="Seu nome"></div>
+   <div class="field hide" id="authNameWrap">
+    <label>Nome completo</label>
+    <input id="authName" autocomplete="name" placeholder="Seu nome completo">
+   </div>
+
+   <div class="field">
+    <label>E-mail</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com">
+   </div>
+
+   <div class="field">
+    <label>Senha</label>
+    <div class="pass-wrap">
+     <input id="authPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres">
+     <button type="button" class="eye-btn" onclick="togglePassVisibility('authPassword','eyePass')" aria-label="Mostrar ou ocultar senha" id="eyePass">👁️</button>
+    </div>
+   </div>
+
+   <div class="field hide" id="authConfirmWrap">
+    <label>Confirmar senha</label>
+    <div class="pass-wrap">
+     <input id="authConfirmPassword" type="password" autocomplete="new-password" placeholder="Digite a senha novamente">
+     <button type="button" class="eye-btn" onclick="togglePassVisibility('authConfirmPassword','eyeConfirm')" aria-label="Mostrar ou ocultar confirmação de senha" id="eyeConfirm">👁️</button>
+    </div>
+   </div>
+
    <button class="btn green" id="authMainBtn" onclick="handleAuth()">Entrar</button>
   </div>
 
@@ -706,9 +737,16 @@ const firebaseConfig = {
 };
 let auth=null, cloud=null, currentUser=null, accountData={plan:'free',planStatus:'active'}, cloudReady=false, isAdmin=false, adminModeLogin=false, authMode='login', saveTimer=null;
 let pendingRegistration=null;
+let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
 
-try { if(window.firebase){firebase.initializeApp(firebaseConfig);auth=firebase.auth();cloud=firebase.firestore();} }
-catch(e){ console.error(e); }
+try {
+ if(window.firebase){
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+  auth.languageCode='pt-BR';
+  cloud=firebase.firestore();
+ }
+}catch(e){ console.error(e); }
 
 let db=JSON.parse(localStorage.getItem('meuInstrutorPro')||'{}');
 db.profile=db.profile||{};db.students=db.students||[];db.lessons=db.lessons||[];db.payments=db.payments||[];db.reviews=db.reviews||[];
@@ -719,6 +757,19 @@ const isPublicView=initialParams.has('aluno')||initialParams.has('perfil');
 if(isPublicView){
  $('authGate').style.display='none';
  $('mainApp').style.display='none';
+}
+
+/* Mostrar / Ocultar Senha (Olhinho) */
+function togglePassVisibility(inputId, btnId){
+ const inp=$(inputId), btn=$(btnId);
+ if(!inp) return;
+ if(inp.type==='password'){
+  inp.type='text';
+  if(btn) btn.textContent='🙈';
+ }else{
+  inp.type='password';
+  if(btn) btn.textContent='👁️';
+ }
 }
 
 /* Menu Flutuante Superior */
@@ -860,13 +911,14 @@ function setAuthMode(mode){
   'Entre na sua conta para gerenciar sua agenda e alunos.';
 
  $('authMainBtn').textContent=
-  mode==='register'?'Continuar para Termos':
+  isReg?'Continuar para Termos':
   mode==='admin'?'Entrar como ADM':
-  mode==='admin_register'?'Criar conta ADM':
   'Entrar';
 
  $('authMainBtn').className=adminModeLogin?'btn purple':'btn green';
  $('authNameWrap').classList.toggle('hide',!isReg);
+ $('authConfirmWrap').classList.toggle('hide',!isReg);
+ $('authPassword').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
  $('toggleRegisterBtn').classList.toggle('hide',adminModeLogin);
  $('toggleRegisterBtn').textContent=mode==='register'?'Já tenho conta':'Criar conta';
  $('adminSubLinks').classList.toggle('hide',!adminModeLogin);
@@ -878,30 +930,36 @@ function setAuthMode(mode){
  );
 }
 
-let authFlowInProgress=false, authSessionPromise=null, lastLoadedUid='';
 function withAuthTimeout(promise,ms=15000,label='Firebase'){
  let timer;
  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{const e=new Error('Tempo esgotado em: '+label);e.code='app/timeout';reject(e);},ms);});
  return Promise.race([Promise.resolve(promise),timeout]).finally(()=>clearTimeout(timer));
 }
 
-async function finishAuthenticatedSession(user){
+async function finishAuthenticatedSession(user, forceAdmin=false){
  if(!user || !cloud) throw new Error('Conexão com o Firestore indisponível.');
  if(lastLoadedUid===user.uid && $('mainApp').style.display==='block') return;
  if(authSessionPromise) return authSessionPromise;
+
  authSessionPromise=(async()=>{
   showAuthMessage('Verificando sua sessão...');
-  const token=await withAuthTimeout(user.getIdTokenResult(true),20000,'validar sessão');
-  const snap=await withAuthTimeout(cloud.collection('users').doc(user.uid).get(),20000,'verificar perfil');
+  let tokenAdmin=false;
+  try{
+   const token=await withAuthTimeout(user.getIdTokenResult(false),12000,'validar sessão');
+   tokenAdmin=(token.claims.admin===true);
+  }catch(_){}
+
+  const snap=await withAuthTimeout(cloud.collection('users').doc(user.uid).get(),15000,'verificar perfil');
   const uData=snap.exists?snap.data():{};
-  isAdmin=(token.claims.admin===true || uData.role==='admin' || uData.isAdmin===true);
+  isAdmin=(forceAdmin || tokenAdmin || uData.role==='admin' || uData.isAdmin===true);
 
   if(adminModeLogin && !isAdmin){
    await auth.signOut();
    throw new Error('Esta conta não possui permissão de administrador.');
   }
+
   showAuthMessage('Carregando seus dados...');
-  await withAuthTimeout(loadCloudData(),25000,'ler dados no Firestore');
+  await withAuthTimeout(loadCloudData(),15000,'ler dados no Firestore');
   lastLoadedUid=user.uid;
   showApp();
   if(isAdmin){
@@ -910,6 +968,7 @@ async function finishAuthenticatedSession(user){
   }
   loadPortalReviews();
  })();
+
  try{await authSessionPromise;}
  finally{authSessionPromise=null;}
 }
@@ -923,12 +982,20 @@ async function handleAuth(){
 
  const modeAtStart=authMode;
 
- // Se for criação de conta (normal ou ADM), exige leitura e aceite dos Termos antes de criar
+ // Criação de conta (normal ou ADM): valida senha + confirmar senha e abre os Termos
  if(modeAtStart==='register' || modeAtStart==='admin_register'){
   const name=$('authName').value.trim();
-  if(pass.length<6){showAuthMessage('A senha precisa ter pelo menos 6 caracteres.');return;}
+  const confirmPass=$('authConfirmPassword').value;
   if(!name){showAuthMessage('Informe seu nome completo.');return;}
-  pendingRegistration={email,pass,name,isAdminAccount:(modeAtStart==='admin_register')};
+  if(pass.length<6){showAuthMessage('A senha precisa ter pelo menos 6 caracteres.');return;}
+  if(pass!==confirmPass){showAuthMessage('As senhas não conferem. Digite a mesma senha nos dois campos.');return;}
+
+  pendingRegistration={
+   email,
+   pass,
+   name,
+   isAdminAccount:(modeAtStart==='admin_register')
+  };
   $('termsGate').classList.add('show');
   return;
  }
@@ -938,9 +1005,9 @@ async function handleAuth(){
  authFlowInProgress=true;btn.disabled=true;btn.textContent='Conectando...';
  showAuthMessage('Conectando ao servidor...');
  try{
-  const cred=await withAuthTimeout(auth.signInWithEmailAndPassword(email,pass),25000,'entrar');
+  const cred=await withAuthTimeout(auth.signInWithEmailAndPassword(email,pass),20000,'entrar');
   currentUser=cred.user;
-  await finishAuthenticatedSession(cred.user);
+  await finishAuthenticatedSession(cred.user, modeAtStart==='admin');
  }catch(e){
   console.error(e);
   showAuthMessage('Não foi possível entrar: '+firebaseError(e));
@@ -949,7 +1016,7 @@ async function handleAuth(){
  }finally{
   authFlowInProgress=false;
   btn.disabled=false;
-  btn.textContent=modeAtStart==='admin'?'Entrar como ADM':'Entrar';
+  setAuthMode(modeAtStart);
  }
 }
 
@@ -960,15 +1027,21 @@ function declineTerms(){
 }
 
 async function acceptTermsAndCreateAccount(){
- if(!pendingRegistration) return;
+ if(!pendingRegistration || authFlowInProgress) return;
  const reg=pendingRegistration;
  $('termsGate').classList.remove('show');
+
  const btn=$('authMainBtn');
- authFlowInProgress=true;btn.disabled=true;btn.textContent='Criando conta...';
- showAuthMessage('Criando sua conta segura...');
+ authFlowInProgress=true;
+ btn.disabled=true;
+ btn.textContent='Criando conta...';
+ showAuthMessage('Criando sua conta no Firebase...');
+
  try{
-  const cred=await withAuthTimeout(auth.createUserWithEmailAndPassword(reg.email,reg.pass),25000,'criar conta');
+  const cred=await withAuthTimeout(auth.createUserWithEmailAndPassword(reg.email,reg.pass),20000,'criar conta');
   const user=cred.user;
+  currentUser=user;
+
   const userDoc={
    email:reg.email,
    displayName:reg.name,
@@ -982,10 +1055,16 @@ async function acceptTermsAndCreateAccount(){
    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   };
-  await withAuthTimeout(cloud.collection('users').doc(user.uid).set(userDoc),25000,'salvar perfil');
-  currentUser=user;
+
+  showAuthMessage('Salvando perfil da conta...');
+  await withAuthTimeout(cloud.collection('users').doc(user.uid).set(userDoc),20000,'salvar perfil');
+
+  // Limpa campos sensíveis após criar
+  $('authPassword').value='';
+  $('authConfirmPassword').value='';
   pendingRegistration=null;
-  await finishAuthenticatedSession(user);
+
+  await finishAuthenticatedSession(user, reg.isAdminAccount);
  }catch(e){
   console.error(e);
   showAuthMessage('Erro ao criar conta: '+firebaseError(e));
@@ -994,17 +1073,39 @@ async function acceptTermsAndCreateAccount(){
  }finally{
   authFlowInProgress=false;
   btn.disabled=false;
-  setAuthMode(authMode);
+  setAuthMode('login');
  }
 }
 
 function firebaseError(e){
- const map={'auth/email-already-in-use':'Este e-mail já possui uma conta.','auth/invalid-email':'E-mail inválido.','auth/weak-password':'Senha muito fraca.','auth/user-not-found':'Conta não encontrada.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/too-many-requests':'Muitas tentativas. Aguarde.','permission-denied':'Acesso bloqueado pelas regras do Firestore.','app/timeout':'Tempo esgotado na conexão.'};
+ const map={
+  'auth/email-already-in-use':'Este e-mail já está cadastrado. Use "Entrar" ou outro e-mail.',
+  'auth/invalid-email':'E-mail inválido.',
+  'auth/weak-password':'A senha é muito fraca (mínimo 6 caracteres).',
+  'auth/user-not-found':'Conta não encontrada.',
+  'auth/wrong-password':'Senha incorreta.',
+  'auth/invalid-credential':'E-mail ou senha incorretos.',
+  'auth/too-many-requests':'Muitas tentativas. Aguarde alguns instantes.',
+  'auth/operation-not-allowed':'Ative o login por E-mail/Senha no Console do Firebase Authentication.',
+  'permission-denied':'Acesso bloqueado pelas regras do Firestore.',
+  'app/timeout':'Tempo esgotado na conexão. Verifique sua internet.'
+ };
  return map[e.code]||e.message||'Erro inesperado.';
 }
+
 async function resetPassword(){
- const email=$('authEmail').value.trim();if(!email){showAuthMessage('Digite seu e-mail para recuperar a senha.');return;}
- try{await auth.sendPasswordResetEmail(email);showAuthMessage('Link de recuperação enviado para seu e-mail.');}catch(e){showAuthMessage(firebaseError(e));}
+ const email=$('authEmail').value.trim();
+ if(!email){showAuthMessage('Digite seu e-mail no campo acima para receber o link de redefinição.');return;}
+ try{
+  const actionCodeSettings={
+   url: portalBaseUrl(),
+   handleCodeInApp: false
+  };
+  await auth.sendPasswordResetEmail(email, actionCodeSettings);
+  showAuthMessage('E-mail de redefinição enviado para '+email+'. Confira também a caixa de spam.');
+ }catch(e){
+  showAuthMessage('Erro ao enviar redefinição: '+firebaseError(e));
+ }
 }
 async function signOutApp(){toggleTopMenu(false);if(auth)await auth.signOut();location.reload();}
 
@@ -1014,15 +1115,17 @@ async function loadCloudData(){
  const ref=cloud.collection('users').doc(currentUser.uid);
  const snap=await ref.get();
  accountData=snap.exists?snap.data():{plan:'free',planStatus:'active'};
- if(!snap.exists) await ref.set({email:currentUser.email||'',plan:'free',planStatus:'active',accountType:'instructor',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ if(!snap.exists){
+  await ref.set({email:currentUser.email||'',plan:'free',planStatus:'active',accountType:'instructor',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }
  const appSnap=await ref.collection('appData').doc('main').get();
- if(appSnap.exists && appSnap.data().payload){db=ensureDbShape(appSnap.data().payload);localStorage.setItem('meuInstrutorPro',JSON.stringify(db));}
- else{
-  const local=ensureDbShape(JSON.parse(localStorage.getItem('meuInstrutorPro')||'{}'));
-  const hasLocal=local.students.length||local.lessons.length||local.payments.length||local.profile.name;
-  if(hasLocal && confirm('Encontramos dados salvos neste celular. Deseja importar para sua conta?')) db=local;
-  else db=ensureDbShape({});
-  cloudReady=true;persist();
+ if(appSnap.exists && appSnap.data().payload){
+  db=ensureDbShape(appSnap.data().payload);
+  localStorage.setItem('meuInstrutorPro',JSON.stringify(db));
+ }else{
+  db=ensureDbShape({});
+  cloudReady=true;
+  persist();
  }
  cloudReady=true;
 }
@@ -1038,6 +1141,7 @@ function updatePlanLabels(){
 }
 function showApp(){
  $('authGate').style.display='none';
+ $('termsGate').classList.remove('show');
  $('mainApp').style.display='block';
  $('adminShortcut').classList.toggle('hide',!isAdmin);
  if($('adminPlanButton'))$('adminPlanButton').style.display=isAdmin?'inline-flex':'none';
@@ -1101,7 +1205,7 @@ if(auth){
    return;
   }
   try{
-   await finishAuthenticatedSession(user);
+   await finishAuthenticatedSession(user, adminModeLogin);
   }catch(e){
    console.error(e);
    showAuthMessage('Erro ao carregar dados: '+firebaseError(e));
